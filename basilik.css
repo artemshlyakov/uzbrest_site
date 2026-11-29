@@ -93,11 +93,32 @@
 /* Reserve the same two-offer area so primary prices align within each row. */
 .catalog-dish>.catalog-offers{min-height:67px;align-content:start}
 .catalog-dish>.catalog-offers:empty{visibility:hidden}
-/* Light basil paper experiment. Cream lettering and actions remain warm. */
-:root{--surface:#e4ebdd;--surface-inset:#dce5d3}
+/* Basil leaf surfaces: keep typography and art intact, increase green depth. */
+:root{--surface:#42643a;--surface-inset:#688354;--leaf-ink:#f2e6cd;--leaf-accent:#f0d6a0;--leaf-muted:#e1e4cc;--burgundy:#6b2034}
 body,html.menu-route{background:var(--surface)}
-.paper-section{background:radial-gradient(ellipse at 5% 60%,#b4c69f22,transparent 35%),var(--surface)}
+.paper-section,.paper-dialog{
+ --ink:var(--leaf-ink);--red:var(--leaf-accent);--teal:var(--leaf-accent);
+ color:var(--leaf-ink);
+ background-color:var(--surface);
+ background-image:linear-gradient(#355b38ad,#355b38ad),url('assets/basilik/basil-leaf-texture.webp');
+ background-size:auto,960px 960px;
+}
+.paper-section:before{display:none}
+.paper-section:after{filter:brightness(0) invert(1);opacity:.045}
 .hero-shell:after,.evening:before,.evening:after{background:var(--surface)}
-.catalog-toolbar{background:#e4ebddf5}
-.paper-dialog{background:var(--surface)}
-.catalog-photo,.food-spread .featured-food-photo{background:var(--surface-inset)}
+.catalog-toolbar{background:#42643af5;border-bottom-color:#f2e6cd44}
+.catalog-photo,.food-spread .featured-food-photo{background:var(--surface-inset);outline-color:#f2e6cd66}
+.paper-section .menu-portal:before,.paper-section .red-button:before,.paper-dialog .red-button:before{background:var(--burgundy)}
+.paper-section .menu-portal:after{border-color:var(--leaf-accent)}
+.paper-section .circle-note{background:var(--burgundy);color:var(--paper)}
+.paper-section .hand-link,.paper-section .food-callout,.paper-section .scribble-label,.paper-section .menu-portal-note{color:var(--leaf-accent)}
+.catalog-results-line>span,.catalog-price>span,.catalog-offers span,.bar-menu-prices small{color:var(--leaf-muted)}
+.catalog-search input::placeholder{color:var(--leaf-muted)}
+.catalog-search{border-bottom-color:#f2e6cd77}
+.catalog-group-title:after,.catalog-bottom,.catalog-offers,.bar-menu-row{border-color:#f2e6cd44}
+.paper-dialog .dish-price-line>span{opacity:1;color:var(--leaf-muted)}
+.paper-dialog .line-input,.paper-dialog .line-select{border-color:#f2e6cd66}
+.paper-dialog .picker-popover{--ink:#263b2e;--red:#6b2034;--teal:#3f613c;color:var(--ink)}
+.paper-section .photo-zoom{color:var(--burgundy)}
+.paper-dialog .field-label,.paper-dialog .booking-bottom p,.paper-dialog .line-input::placeholder{color:var(--leaf-muted)}
+.paper-dialog .guest-stepper,.paper-dialog .guest-stepper button{border-color:#f2e6cd66}
