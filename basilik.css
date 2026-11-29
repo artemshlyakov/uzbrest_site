@@ -93,3 +93,11 @@
 /* Reserve the same two-offer area so primary prices align within each row. */
 .catalog-dish>.catalog-offers{min-height:67px;align-content:start}
 .catalog-dish>.catalog-offers:empty{visibility:hidden}
+/* Light basil paper experiment. Cream lettering and actions remain warm. */
+:root{--surface:#e4ebdd;--surface-inset:#dce5d3}
+body,html.menu-route{background:var(--surface)}
+.paper-section{background:radial-gradient(ellipse at 5% 60%,#b4c69f22,transparent 35%),var(--surface)}
+.hero-shell:after,.evening:before,.evening:after{background:var(--surface)}
+.catalog-toolbar{background:#e4ebddf5}
+.paper-dialog{background:var(--surface)}
+.catalog-photo,.food-spread .featured-food-photo{background:var(--surface-inset)}
