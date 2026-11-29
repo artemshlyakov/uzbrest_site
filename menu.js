@@ -234,7 +234,7 @@
         icon.setAttribute('class', 'ui-icon');
         icon.setAttribute('aria-hidden', 'true');
         const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-        use.setAttribute('href', '#ui-arrow');
+        use.setAttribute('href', '#ui-zoom-in');
         icon.append(use);
         caption.append(element('i', '', String(index + 1).padStart(2, '0')), element('span', '', page.title), icon);
         button.append(image, caption);
