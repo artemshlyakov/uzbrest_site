@@ -13,7 +13,7 @@
 .hero-title-note{margin-left:75px}
 .hero-stamp{display:none}
 .hero-art{transform:none}
-.ticker{background:var(--teal);box-shadow:0 3px 0 #3f613c25}
+.ticker{background:var(--burgundy);box-shadow:none;width:calc(100% + 12px);left:-6px}
 .red-button:before{background:var(--teal)}
 .paper-button{color:var(--red)}
 .menu-portal-note{color:var(--teal)}
@@ -110,7 +110,7 @@ body,html.menu-route{background:var(--surface)}
 .catalog-photo,.food-spread .featured-food-photo{background:var(--surface-inset);outline-color:#f2e6cd66}
 .paper-section .menu-portal:before,.paper-section .red-button:before,.paper-dialog .red-button:before{background:var(--burgundy)}
 .paper-section .menu-portal:after{border-color:var(--leaf-accent)}
-.paper-section .circle-note{background:var(--burgundy);color:var(--paper)}
+.paper-section .circle-note{background:#eadbb6;color:var(--burgundy)}
 .paper-section .hand-link,.paper-section .food-callout,.paper-section .scribble-label,.paper-section .menu-portal-note{color:var(--leaf-accent)}
 .catalog-results-line>span,.catalog-price>span,.catalog-offers span,.bar-menu-prices small{color:var(--leaf-muted)}
 .catalog-search input::placeholder{color:var(--leaf-muted)}
@@ -122,3 +122,12 @@ body,html.menu-route{background:var(--surface)}
 .paper-section .photo-zoom{color:var(--burgundy)}
 .paper-dialog .field-label,.paper-dialog .booking-bottom p,.paper-dialog .line-input::placeholder{color:var(--leaf-muted)}
 .paper-dialog .guest-stepper,.paper-dialog .guest-stepper button{border-color:#f2e6cd66}
+
+/* Let the tilted ribbon paint vertically, clipping only horizontal overscan.
+   Shared leaf texture behind sections removes the old flat green gutters. */
+body{background-color:var(--surface);background-image:linear-gradient(#355b38ad,#355b38ad),url('assets/basilik/basil-leaf-texture.webp');background-size:auto,960px 960px}
+.paper-section{background:none}
+.ticker-trim{overflow-x:clip;overflow-y:visible;margin-block:0;padding-block:0}
+.hero-shell:after,.evening:before,.evening:after{display:none}
+.hero-shell{clip-path:polygon(0 0,100% 0,100% calc(100% - 8.36px), 96% calc(100% - 12.20px), 91% calc(100% - 8.60px), 85% calc(100% - 13.64px), 79% calc(100% - 9.80px), 73% calc(100% - 12.20px), 69% calc(100% - 8.36px), 63% calc(100% - 13.40px), 58% calc(100% - 8.60px), 52% calc(100% - 12.44px), 45% calc(100% - 7.64px), 39% calc(100% - 12.20px), 34% calc(100% - 8.84px), 28% calc(100% - 13.16px), 22% calc(100% - 8.84px), 17% calc(100% - 11.00px), 12% calc(100% - 5.96px), 8% calc(100% - 11.96px), 4% calc(100% - 8.60px), 0% calc(100% - 12.44px))}
+.evening{clip-path:polygon(0% 9.20px, 10% 14.49px, 19% 7.36px, 26% 13.57px, 33% 8.51px, 40% 14.26px, 47% 9.43px, 54% 13.11px, 61% 7.59px, 70% 14.26px, 76% 8.28px, 83% 12.19px, 89% 8.97px, 95% 14.95px, 100% 9.20px,100% calc(100% - 8.20px), 90% calc(100% - 13.49px), 81% calc(100% - 6.36px), 74% calc(100% - 12.57px), 67% calc(100% - 7.51px), 60% calc(100% - 13.26px), 53% calc(100% - 8.43px), 46% calc(100% - 12.11px), 39% calc(100% - 6.59px), 30% calc(100% - 13.26px), 24% calc(100% - 7.28px), 17% calc(100% - 11.19px), 11% calc(100% - 7.97px), 5% calc(100% - 13.95px), 0% calc(100% - 8.20px))}
