@@ -76,8 +76,8 @@ document.querySelectorAll('[role="tablist"]').forEach(list => {
 });
 
 const photos = [
-  ['basilik/dastarkhan.webp', 'За общим столом — иллюстрация Базилика'],
-  ['basilik/vladimir.webp', 'Владимир с восточным акцентом']
+  ['basilik/bukhara-illustration.webp', 'Бухара — минарет Калян, рисованная иллюстрация'],
+  ['basilik/registan-illustration.webp', 'Регистан — рисованная архитектура Самарканда']
 ];
 const drawings = window.TEBURASI_MENU.pages.map(page => [(page.fullSrc || page.src).replace(/^assets\//, ''), page.title]);
 let galleryItems = photos;
@@ -108,16 +108,16 @@ window.TeburasiGallery = { open: openGallery };
 
 document.querySelector('[data-route-preview]').addEventListener('click', () => {
   openGallery(0, false);
-  galleryItems = [['basilik/vladimir.webp', 'Владимир с восточным акцентом — художественная иллюстрация']];
+  galleryItems = [['basilik/registan-illustration.webp', 'Регистан в Самарканде — художественная иллюстрация']];
   galleryIndex = 0;
   gallery.classList.add('art-gallery', 'route-gallery');
-  gallery.querySelector('.gallery-zoom').setAttribute('aria-label', 'Увеличить схему');
+  gallery.querySelector('.gallery-zoom').setAttribute('aria-label', 'Увеличить рисунок');
   renderGallery();
 });
 gallery.querySelector('.gallery-zoom').addEventListener('click', () => {
   const zoomed = gallery.classList.toggle('art-zoomed');
   gallery.querySelector('.gallery-zoom').textContent = zoomed ? '−' : '+';
-  const subject = gallery.classList.contains('route-gallery') ? 'схему' : 'лист';
+  const subject = gallery.classList.contains('route-gallery') ? 'рисунок' : 'лист';
   gallery.querySelector('.gallery-zoom').setAttribute('aria-label', (zoomed ? 'Уменьшить ' : 'Увеличить ') + subject);
 });
 function moveGallery(direction) {
