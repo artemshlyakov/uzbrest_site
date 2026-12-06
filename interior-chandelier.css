@@ -1,0 +1,67 @@
+/* One original raster, separate wood and bulb windows. No distorted bulbs. */
+.place-light.interior-decor{
+ --beam-width:max(100vw,900px);
+ --bulb-width:clamp(28px,3.8vw,52px);
+ position:relative;
+ width:100vw;
+ height:144px;
+ margin:0 calc(50% - 50vw) 0;
+ z-index:2;
+ pointer-events:none;
+}
+.place-light__wood{
+ position:absolute;inset:0;
+ overflow:hidden;
+ height:135px;
+ pointer-events:none;
+}
+.place-light__wood img{
+ position:absolute;
+ width:var(--beam-width);max-width:none;height:auto;aspect-ratio:auto;
+ left:50%;top:0;
+ transform:translate(-50%,-26%);
+ /* Keep the two forks while excluding the original hanging bulbs. */
+ clip-path:polygon(0 26%,100% 26%,100% 44%,93% 55%,79% 47%,75% 42%,24% 42%,20% 50%,0 50%);
+}
+.place-light__bulb{
+ position:absolute;
+ top:calc(var(--beam-width)*.035);
+ left:var(--lamp-x);
+ width:var(--bulb-width);
+ height:calc(var(--bulb-width)*2.7);
+ overflow:hidden;
+ transform-origin:50% 0;
+ opacity:1;
+}
+.place-light__bulb img{
+ position:absolute;max-width:none;
+ width:calc(var(--bulb-width)*16.7077);
+ height:auto;aspect-ratio:auto;
+ left:calc(var(--bulb-width)*var(--source-x)/-130);
+ top:calc(var(--bulb-width)*-305/130);
+}
+.place-light__bulb--1{--lamp-x:12%;--source-x:485;--delay:.04s}
+.place-light__bulb--2{--lamp-x:24%;--source-x:850;--delay:.13s}
+.place-light__bulb--3{--lamp-x:37%;--source-x:1250;--delay:.22s}
+.place-light__bulb--4{--lamp-x:48%;--source-x:1580;--delay:.31s}
+.place-light.fixture-waiting .place-light__wood{opacity:0;transform:translateY(-30px)}
+.place-light.fixture-waiting .place-light__bulb{opacity:0;transform:translateY(-72px) rotate(-5deg)}
+.place-light.fixture-arrived .place-light__wood{animation:wood-settle .8s cubic-bezier(.16,1,.3,1) both}
+.place-light.fixture-arrived .place-light__bulb{animation:bulb-settle 1.65s cubic-bezier(.2,.8,.25,1) var(--delay) both}
+@keyframes wood-settle{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bulb-settle{0%{opacity:0;transform:translateY(-72px) rotate(-5deg)}45%{opacity:1;transform:translateY(5px) rotate(3deg)}72%{transform:translateY(0) rotate(-1.5deg)}100%{opacity:1;transform:none}}
+@media(min-width:1600px){.place-light.interior-decor{height:160px}}
+@media(max-width:820px){
+ .place-light.interior-decor{height:132px}
+ .place-light__bulb--1{--lamp-x:13%}
+ .place-light__bulb--2{--lamp-x:35%}
+ .place-light__bulb--3{--lamp-x:58%}
+ .place-light__bulb--4{--lamp-x:80%}
+}
+@media(max-width:620px){.place-light.interior-decor{--bulb-width:28px;height:110px}}
+@media(prefers-reduced-motion:reduce){
+ .place-light.fixture-waiting .place-light__wood,.place-light.fixture-waiting .place-light__bulb{opacity:1;transform:none}
+ .place-light.fixture-arrived .place-light__wood,.place-light.fixture-arrived .place-light__bulb{animation:none}
+}
+/* Preserve the lower forks on wide monitors; they hang into the outer gutters. */
+.place-light__wood{height:clamp(135px,12vw,310px)}

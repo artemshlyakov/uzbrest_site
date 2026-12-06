@@ -1,0 +1,57 @@
+/* Climbing vines belong to the wall, behind the existing type and artwork. */
+.hero-shell,#place,#menu,#evening,#visit,.footer,#full-menu-page{position:relative;isolation:isolate}
+.vine-wall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;--vine-width:clamp(180px,26vw,440px)}
+.vine-wall:before,.vine-wall:after{content:"";position:absolute;top:0;bottom:0;width:var(--vine-width);background-image:url('assets/basilik/interior/climbing-vine.webp');background-repeat:repeat-y;background-size:100% auto;pointer-events:none;opacity:.55}
+.vine-wall:before{left:-70px;background-position:0 var(--vine-offset,0px)}
+.vine-wall:after{right:-70px;transform:scaleX(-1);background-position:0 calc(var(--vine-offset,0px) - 320px)}
+.hero-shell>.header,.hero-shell>.hero,#place>.wrap,#menu>.wrap,#evening>.wrap,#visit>.wrap,.footer>.wrap,#full-menu-page>.wrap{position:relative;z-index:1}
+.hero-photo{opacity:.17}
+.hero-photo img{object-position:center 65%}
+.room-lamp,.catalog-lamps{pointer-events:none;user-select:none;position:absolute;z-index:2}
+.room-lamp{width:95px;top:-8px;opacity:.9}
+.room-lamp img{display:block;width:100%;height:auto;pointer-events:none}
+.room-lamp--first{right:4%}.room-lamp--second{left:3%;top:-30px;width:70px}
+.hero .room-lamp--first{right:4%;width:105px;top:48px}
+.hero .room-lamp--second{left:48%;top:0;width:72px}
+#place>.room-lamp--first{right:2%;top:150px;width:82px}
+#place>.room-lamp--second{left:1%;top:440px;width:64px}
+#menu>.room-lamp--first{right:9%;width:115px}
+#menu>.room-lamp--second{left:1%;top:650px;width:80px}
+#evening>.room-lamp--first{right:4%;width:125px}
+#evening>.room-lamp--second{left:2%;width:75px}
+#visit>.room-lamp--first{right:2%;width:85px}
+#visit>.room-lamp--second{left:1%;top:300px;width:68px}
+.footer>.room-lamp--first{right:1%;width:70px;top:80px}
+.footer>.room-lamp--second{left:1%;width:60px;top:20px}
+.catalog-lamps{inset:0;overflow:hidden;z-index:0}
+.catalog-lamps .room-lamp{width:95px}
+.catalog-lamp--right{right:1%}.catalog-lamp--left{left:1%}
+@media(max-width:1100px){
+ .vine-wall:before{left:-90px}.vine-wall:after{right:-90px}
+ .vine-wall:before,.vine-wall:after{opacity:.4}
+ .room-lamp--second{display:none}
+ #evening>.room-lamp--first{left:8px;right:auto;width:80px}
+ #menu>.room-lamp--first{right:1%;width:75px}
+ #place>.room-lamp--first{right:0;width:58px;top:200px}
+}
+@media(max-width:620px){
+ .vine-wall{--vine-width:190px}
+ .vine-wall:before{left:-95px}.vine-wall:after{right:-95px}
+ .vine-wall:before,.vine-wall:after{opacity:.38}
+ .hero .room-lamp--first{right:1%;top:80px;width:58px}
+ #place>.room-lamp--first{top:145px;width:52px}
+ #menu>.room-lamp--first{top:0;width:62px;right:0}
+ #evening>.room-lamp--first{width:60px}
+ #visit>.room-lamp--first{width:55px;top:300px;right:0}
+ .footer>.room-lamp--first{width:48px;top:75px}
+ .catalog-lamps .room-lamp{width:55px}
+ .catalog-lamp--right{right:0}.catalog-lamp--left{left:0}
+}
+/* Keep lettering above the pendant layer, including the footer wordmark. */
+.room-lamp{z-index:0}
+#place>.room-lamp{z-index:2}
+@media(max-width:620px){#menu>.room-lamp--first{top:205px}}
+#full-menu-page .wrap{position:relative;z-index:1}
+@media(max-width:620px){.catalog-lamps .room-lamp:first-child{top:0!important;width:40px;right:-4px}}
+@media(min-width:621px) and (max-width:1100px){.catalog-lamps .room-lamp:first-child{width:60px;top:-20px!important}}
+@media(max-width:350px){.catalog-lamps .room-lamp:first-child{top:-22px!important}}
