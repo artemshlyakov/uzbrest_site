@@ -6,6 +6,10 @@
    pattern or the lattice introduced during the first adaptation. */
 .hero-photo{display:block;opacity:.17;clip-path:none;mask-image:linear-gradient(90deg,transparent,#000 42%),linear-gradient(180deg,transparent,#000 14%,#000 82%,transparent);mask-composite:intersect}
 .hero-photo img{object-position:50% 45%}
+.hero-photo{width:calc(100% + 88px)}
+@media(max-width:1100px){.hero-photo{width:calc(100% + 64px);right:-32px}}
+@media(max-width:820px){.hero-photo{width:calc(100% + 44px);right:-22px}}
+@media(max-width:620px){.hero-photo{width:calc(100% + 40px);right:-20px}}
 .paper-section:after{background-image:url('assets/ink-pattern.svg');opacity:.055}
 .brand{gap:0}
 .brand .brand-name{display:block;font:700 37px/.92 var(--display);letter-spacing:1px;color:var(--paper);transform:rotate(-3deg)}
@@ -65,6 +69,34 @@
 .scribble-label{position:relative;display:block;top:auto;left:auto;margin:0 0 30px 12px;line-height:1.15;transform:rotate(-3deg)}
 .courtyard-photo{outline:0;border:1.5px solid var(--ink);padding:7px;background:var(--paper);border-radius:8px;transform:rotate(-2deg)}
 .courtyard-photo img{clip-path:none;border-radius:2px;object-position:30% 50%}
+/* Interior details are painted raster cutouts from the restaurant photos.
+   Reserve a real row for the four bulbs, rather than overlaying the story. */
+.interior-decor,.interior-decor img{pointer-events:none;user-select:none}
+.place{padding-top:0}
+.place-light{position:relative;width:min(440px,75%);margin:0 auto 32px}
+.place-light img{width:100%;height:auto;aspect-ratio:2/1}
+.place-grid{margin-top:0}
+.interior-pendant{position:absolute;z-index:1;top:0}
+.interior-pendant img{width:100%;height:auto}
+.interior-pendant--menu{width:110px;top:-7px;right:max(28px,calc((100% - 1160px)/2 + 20px))}
+.interior-pendant--evening{width:130px;right:max(14px,calc((100% - 1160px)/2 - 80px));opacity:.82;z-index:2}
+/* Keep the vines in the outer gutters, outside the 1160px reading area. */
+.interior-vine{position:absolute;right:0;width:clamp(14px,calc((100% - 1160px)/2 - 30px),160px);height:540px;overflow:hidden;z-index:0;opacity:.5}
+.interior-vine img{position:absolute;max-width:none;width:540px;height:auto;left:-190px;top:150px;transform:rotate(90deg)}
+.interior-vine--menu{top:330px}
+.interior-vine--visit{left:0;right:auto;bottom:20px;height:360px;opacity:.45}
+.interior-vine--visit img{width:420px;left:-137px;top:125px;transform:rotate(90deg) scaleY(-1)}
+@media(max-width:1100px){
+ .interior-pendant--evening{width:80px;left:8px;right:auto}
+ .interior-vine--menu{display:none}
+ .interior-vine--visit{width:140px;height:64px;left:8px;bottom:0}
+ .interior-vine--visit img{width:180px;left:-20px;top:10px;transform:none}
+}
+@media(max-width:820px){.interior-pendant--menu{display:none}}
+@media(max-width:620px){
+ .place-light{width:min(300px,85%);margin-bottom:26px}
+ .interior-pendant--evening{width:60px;left:8px;right:auto}
+}
 @media(max-width:1100px){.hero h1{font-size:155px}.footer-word{font-size:145px}}
 @media(max-width:820px){.hero h1{font-size:135px}.hero-title-prefix{font-size:43px}.footer-word{font-size:120px;letter-spacing:4px}}
 @media(max-width:620px){
