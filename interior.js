@@ -1,10 +1,10 @@
 'use strict';
-// One continuous climbing pattern, aligned across section boundaries and routes.
 (() => {
-  const sections = [...document.querySelectorAll('.hero-shell,#place,#menu,#evening,#visit,.footer,#full-menu-page')];
-  function lamp(className = '') {
-    const node = document.createElement('div');
-    node.className = 'room-lamp ' + className;
+  // Only painted walls receive vines. The evening picture and footer stay clear.
+  const walls = [...document.querySelectorAll('.hero-shell,#place,#menu,#visit,#full-menu-page')];
+  function pendant(className) {
+    const node = document.createElement('span');
+    node.className = 'pendant ' + className;
     node.setAttribute('aria-hidden', 'true');
     const img = document.createElement('img');
     img.src = 'assets/basilik/interior/orange-pendant.webp';
@@ -12,49 +12,36 @@
     node.append(img);
     return node;
   }
-  sections.forEach(section => {
-    const wall = document.createElement('div');
-    wall.className = 'vine-wall'; wall.setAttribute('aria-hidden', 'true');
-    section.prepend(wall);
-    if (section.id !== 'full-menu-page') {
-      const target = section.matches('.hero-shell') ? section.querySelector('.hero') : section;
-      target.append(lamp('room-lamp--first'), lamp('room-lamp--second'));
-    }
+  walls.forEach(section => {
+    const wall = document.createElement('div');wall.className = 'vine-wall';wall.setAttribute('aria-hidden','true');section.prepend(wall);
   });
-  const catalog = document.querySelector('#full-menu-page');
-  const catalogLights = document.createElement('div');
-  catalogLights.className = 'catalog-lamps';catalogLights.setAttribute('aria-hidden','true');catalog.prepend(catalogLights);
-  let frame = 0;
-  function align() {
-    frame = 0;
-    sections.forEach(section => {
-      if (!section.getClientRects().length) return;
-      section.style.setProperty('--vine-offset', -(section.getBoundingClientRect().top + scrollY) + 'px');
+  // Each pendant is parented to the actual edge it hangs from.
+  document.querySelector('.hero').append(pendant('ceiling-pendant'));
+  const ribbon = document.createElement('span');ribbon.className='ribbon-lights';ribbon.setAttribute('aria-hidden','true');
+  ribbon.append(pendant('ribbon-pendant ribbon-pendant--one'),pendant('ribbon-pendant ribbon-pendant--two'));
+  document.querySelector('.ticker').append(ribbon);
+  const scene = document.createElement('div');scene.className='scene-lights';scene.setAttribute('aria-hidden','true');
+  scene.append(pendant('scene-pendant scene-pendant--one'),pendant('scene-pendant scene-pendant--two'));
+  document.querySelector('#evening').append(scene);
+  document.querySelector('.route-illustration').append(pendant('frame-pendant'));
+  document.querySelector('.catalog-heading').append(pendant('art-pendant'));
+  function mountCategoryLights() {
+    document.querySelectorAll('.catalog-group-title').forEach(title => {
+      if (!title.querySelector('.category-pendant')) title.append(pendant('category-pendant'));
     });
-    if (catalog.getClientRects().length) {
-      const count = Math.max(2, Math.ceil(catalog.offsetHeight / 1000));
-      if (catalogLights.childElementCount !== count) {
-        catalogLights.replaceChildren(...Array.from({length:count}, (_,i) => {
-          const light = lamp(i % 2 ? 'catalog-lamp--left' : 'catalog-lamp--right');
-          light.style.top = (i === 0 ? 8 : i * 1000 + 100) + 'px';
-          return light;
-        }));
-      }
-    }
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(align); }
-  const resize = new ResizeObserver(schedule);
-  sections.forEach(section => resize.observe(section));
-  window.addEventListener('resize', schedule, {passive:true});
-  document.fonts.ready.then(schedule);
-  schedule();
-  const fixture = document.querySelector('.place-light');
-  if (fixture && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  new MutationObserver(mountCategoryLights).observe(document.querySelector('#catalog-results'),{childList:true,subtree:true});
+  mountCategoryLights();
+  // Align the two different stems across adjoining green wall sections.
+  let frame=0;
+  function align(){frame=0;walls.forEach(section=>{if(section.getClientRects().length)section.style.setProperty('--vine-offset',-(section.getBoundingClientRect().top+scrollY)+'px');});}
+  function schedule(){if(!frame)frame=requestAnimationFrame(align);}
+  const resize=new ResizeObserver(schedule);walls.forEach(section=>resize.observe(section));
+  window.addEventListener('resize',schedule,{passive:true});document.fonts.ready.then(schedule);schedule();
+  // Approved chandelier behaviour is unchanged.
+  const fixture=document.querySelector('.place-light');
+  if(fixture&&'IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     fixture.classList.add('fixture-waiting');
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      fixture.classList.remove('fixture-waiting');fixture.classList.add('fixture-arrived');observer.disconnect();
-    }, {threshold:.1});
-    observer.observe(fixture);
+    const observer=new IntersectionObserver(entries=>{if(!entries.some(entry=>entry.isIntersecting))return;fixture.classList.remove('fixture-waiting');fixture.classList.add('fixture-arrived');observer.disconnect();},{threshold:.1});observer.observe(fixture);
   }
 })();

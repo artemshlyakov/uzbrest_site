@@ -1,57 +1,53 @@
-/* Climbing vines belong to the wall, behind the existing type and artwork. */
-.hero-shell,#place,#menu,#evening,#visit,.footer,#full-menu-page{position:relative;isolation:isolate}
-.vine-wall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;--vine-width:clamp(180px,26vw,440px)}
-.vine-wall:before,.vine-wall:after{content:"";position:absolute;top:0;bottom:0;width:var(--vine-width);background-image:url('assets/basilik/interior/climbing-vine.webp');background-repeat:repeat-y;background-size:100% auto;pointer-events:none;opacity:.55}
-.vine-wall:before{left:-70px;background-position:0 var(--vine-offset,0px)}
-.vine-wall:after{right:-70px;transform:scaleX(-1);background-position:0 calc(var(--vine-offset,0px) - 320px)}
-.hero-shell>.header,.hero-shell>.hero,#place>.wrap,#menu>.wrap,#evening>.wrap,#visit>.wrap,.footer>.wrap,#full-menu-page>.wrap{position:relative;z-index:1}
-.hero-photo{opacity:.17}
-.hero-photo img{object-position:center 65%}
-.room-lamp,.catalog-lamps{pointer-events:none;user-select:none;position:absolute;z-index:2}
-.room-lamp{width:95px;top:-8px;opacity:.9}
-.room-lamp img{display:block;width:100%;height:auto;pointer-events:none}
-.room-lamp--first{right:4%}.room-lamp--second{left:3%;top:-30px;width:70px}
-.hero .room-lamp--first{right:4%;width:105px;top:48px}
-.hero .room-lamp--second{left:48%;top:0;width:72px}
-#place>.room-lamp--first{right:2%;top:150px;width:82px}
-#place>.room-lamp--second{left:1%;top:440px;width:64px}
-#menu>.room-lamp--first{right:9%;width:115px}
-#menu>.room-lamp--second{left:1%;top:650px;width:80px}
-#evening>.room-lamp--first{right:4%;width:125px}
-#evening>.room-lamp--second{left:2%;width:75px}
-#visit>.room-lamp--first{right:2%;width:85px}
-#visit>.room-lamp--second{left:1%;top:300px;width:68px}
-.footer>.room-lamp--first{right:1%;width:70px;top:80px}
-.footer>.room-lamp--second{left:1%;width:60px;top:20px}
-.catalog-lamps{inset:0;overflow:hidden;z-index:0}
-.catalog-lamps .room-lamp{width:95px}
-.catalog-lamp--right{right:1%}.catalog-lamp--left{left:1%}
+/* An irregular trellis on green walls, with two independently painted stems. */
+.hero-shell,#place,#menu,#visit,#full-menu-page{position:relative;isolation:isolate}
+.vine-wall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;--left-vine:clamp(170px,23vw,370px);--right-vine:clamp(160px,19vw,310px)}
+.vine-wall:before,.vine-wall:after{content:"";position:absolute;top:0;bottom:0;background-repeat:repeat-y;background-size:100% auto;pointer-events:none}
+.vine-wall:before{width:var(--left-vine);left:-75px;background-image:url('assets/basilik/interior/climbing-vine.webp');background-position:0 var(--vine-offset,0px);opacity:.43}
+.vine-wall:after{width:var(--right-vine);right:-65px;background-image:url('assets/basilik/interior/vine-companion.webp');background-position:0 calc(var(--vine-offset,0px) - 190px);opacity:.5}
+/* The hero has one low branch emerging into the green wall, not a mirrored frame. */
+.hero-shell .vine-wall:before{top:auto;bottom:-105px;left:-125px;width:clamp(310px,38vw,550px);height:250px;background-image:url('assets/basilik/interior/grapevine.webp');background-repeat:no-repeat;background-size:100% auto;background-position:left bottom;opacity:.38;transform:rotate(-8deg);transform-origin:left bottom}
+.hero-shell .vine-wall:after{display:none}
+.hero-shell>.header,.hero-shell>.hero,#place>.wrap,#menu>.wrap,#visit>.wrap,#full-menu-page .wrap{position:relative;z-index:1}
+.hero-photo{opacity:.17}.hero-photo img{object-position:center 65%}
+/* The cord starts at its parent's edge; the small hook makes contact visible. */
+.pendant{display:block;position:absolute;width:var(--pendant-size,60px);pointer-events:none;user-select:none;transform-origin:50% 0;z-index:2}
+.pendant img{display:block;width:100%;height:auto;pointer-events:none}
+.pendant:before{content:"";position:absolute;left:calc(50% - 2px);top:-3px;width:4px;height:5px;border:1px solid #c8a572;border-radius:50%}
+.ceiling-pendant{--pendant-size:84px;right:20%;top:0}
+.ticker{overflow:visible}
+.ribbon-lights{position:absolute;top:100%;left:0;right:0;height:0;pointer-events:none}
+.ribbon-pendant--one{--pendant-size:76px;right:7%;top:0}
+.ribbon-pendant--two{--pendant-size:56px;right:17%;top:0}
+/* Two small lanterns hang from the upper edge of the evening scene. */
+.scene-lights{position:absolute;inset:0;pointer-events:none;z-index:1}
+.scene-pendant--one{--pendant-size:78px;left:max(24px,calc((100% - 1160px)/2 + 20px));top:0;animation:pendant-sway 7s ease-in-out infinite}
+.scene-pendant--two{--pendant-size:56px;left:max(135px,calc((100% - 1160px)/2 + 145px));top:0;animation:pendant-sway 8.5s -3s ease-in-out infinite reverse}
+.frame-pendant{--pendant-size:54px;right:8px;top:0;animation:pendant-sway 8s -2s ease-in-out infinite}
+.catalog-group-title{position:relative}
+.category-pendant{--pendant-size:30px;right:12px;top:50%}
+.art-pendant{display:none}
+#full-menu-page:has(#catalog-art-view:not([hidden])) .catalog-heading{border-bottom:1px solid #f2e6cd55}
+#full-menu-page:has(#catalog-art-view:not([hidden])) .art-pendant{display:block;--pendant-size:44px;right:12px;top:100%}
+@keyframes pendant-sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg)}}
 @media(max-width:1100px){
- .vine-wall:before{left:-90px}.vine-wall:after{right:-90px}
- .vine-wall:before,.vine-wall:after{opacity:.4}
- .room-lamp--second{display:none}
- #evening>.room-lamp--first{left:8px;right:auto;width:80px}
- #menu>.room-lamp--first{right:1%;width:75px}
- #place>.room-lamp--first{right:0;width:58px;top:200px}
+ .vine-wall:before{left:-100px;opacity:.34}.vine-wall:after{right:-85px;opacity:.4}
+ .ceiling-pendant{--pendant-size:68px}
+ .ribbon-pendant--one{--pendant-size:60px;right:3%}.ribbon-pendant--two{--pendant-size:44px;right:15%}
+ .scene-pendant--one{--pendant-size:62px;left:16px}.scene-pendant--two{--pendant-size:44px;left:115px}
 }
 @media(max-width:620px){
- .vine-wall{--vine-width:190px}
- .vine-wall:before{left:-95px}.vine-wall:after{right:-95px}
- .vine-wall:before,.vine-wall:after{opacity:.38}
- .hero .room-lamp--first{right:1%;top:80px;width:58px}
- #place>.room-lamp--first{top:145px;width:52px}
- #menu>.room-lamp--first{top:0;width:62px;right:0}
- #evening>.room-lamp--first{width:60px}
- #visit>.room-lamp--first{width:55px;top:300px;right:0}
- .footer>.room-lamp--first{width:48px;top:75px}
- .catalog-lamps .room-lamp{width:55px}
- .catalog-lamp--right{right:0}.catalog-lamp--left{left:0}
+ .vine-wall{--left-vine:180px;--right-vine:150px}
+ .vine-wall:before{left:-110px;opacity:.32}.vine-wall:after{right:-88px;opacity:.38}
+ .hero-shell .vine-wall:before{width:340px;left:-125px;bottom:-90px;height:200px;opacity:.32}
+ .ceiling-pendant{--pendant-size:48px;left:55%;right:auto}
+ .ribbon-pendant--one{--pendant-size:44px;right:8px}.ribbon-pendant--two{display:none}
+ .scene-pendant--one{--pendant-size:50px;left:14px}.scene-pendant--two{--pendant-size:36px;left:90px}
+ .frame-pendant{--pendant-size:40px;right:8px}
+ .category-pendant{--pendant-size:25px;right:6px}
+ #full-menu-page:has(#catalog-art-view:not([hidden])) .art-pendant{--pendant-size:32px;right:64px}
 }
-/* Keep lettering above the pendant layer, including the footer wordmark. */
-.room-lamp{z-index:0}
-#place>.room-lamp{z-index:2}
-@media(max-width:620px){#menu>.room-lamp--first{top:205px}}
-#full-menu-page .wrap{position:relative;z-index:1}
-@media(max-width:620px){.catalog-lamps .room-lamp:first-child{top:0!important;width:40px;right:-4px}}
-@media(min-width:621px) and (max-width:1100px){.catalog-lamps .room-lamp:first-child{width:60px;top:-20px!important}}
-@media(max-width:350px){.catalog-lamps .room-lamp:first-child{top:-22px!important}}
+@media(prefers-reduced-motion:reduce){.scene-pendant--one,.scene-pendant--two,.frame-pendant{animation:none}}
+/* Growth recedes before the clean footer rather than being cut at its edge. */
+#visit .vine-wall,#full-menu-page .vine-wall{mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 130px),transparent 100%)}
+/* Leave the small address copy quiet while keeping growth at the outer edge. */
+#visit .vine-wall:before{mask-image:linear-gradient(90deg,#000 20%,#0007 60%,transparent 90%)}
