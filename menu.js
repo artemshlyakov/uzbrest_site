@@ -1,6 +1,10 @@
 'use strict';
 (() => {
   const data = window.TEBURASI_MENU;
+  const siteRoot = new URL(document.querySelector('base').getAttribute('href'), location.href);
+  document.querySelector('base').href = siteRoot.href;
+  const menuURL = new URL('menu/', siteRoot);
+  const homeTitle = 'Чайхана Базилик — ресторан узбекской кухни во Владимире';
   const landing = document.querySelector('#landing-site');
   const page = document.querySelector('#full-menu-page');
   const results = document.querySelector('#catalog-results');
@@ -8,7 +12,7 @@
   const clear = document.querySelector('#clear-menu-search');
   const categories = document.querySelector('#catalog-categories');
   const dishDialog = document.querySelector('#dish-dialog');
-  const initialTitle = document.title;
+  const initialTitle = homeTitle;
   let kind = 'food';
   let category = 'all';
   let mode = 'photos';
@@ -53,37 +57,27 @@
     const ending = hundred >= 11 && hundred <= 14 ? 'позиций' : last === 1 ? 'позиция' : last >= 2 && last <= 4 ? 'позиции' : 'позиций';
     return String(value) + ' ' + ending;
   }
-  function normalize(text) { return String(text || '').toLocaleLowerCase('ru').replaceAll('ё', 'е').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function normalize(text) { return String(text || '').toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/шаурм/g, 'шаверм').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function barGroup() { return 'all'; }
   function photoNode(item, className = '') {
     const frame = element('div', 'catalog-photo ' + className);
     const photo = item.photo;
     if (!photo) return frame;
-    if (photo.crop) {
-      const ns = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', photo.crop.join(' '));
-      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', item.name);
-      const image = document.createElementNS(ns, 'image');
-      image.setAttribute('href', asset(photo.src));
-      image.setAttribute('width', String(photo.width));
-      image.setAttribute('height', String(photo.height));
-      svg.append(image);
-      frame.append(svg);
-    } else {
-      const image = document.createElement('img');
-      image.src = asset(photo.src);
-      image.alt = item.name;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      frame.append(image);
+    const image = document.createElement('img');
+    image.src = asset(photo.thumbnail || photo.src);
+    if (photo.srcset) {
+      image.srcset = photo.srcset;
+      image.sizes = className === 'detail' ? '(max-width:620px) 90vw, 500px' : '(max-width:620px) 44vw, (max-width:820px) 30vw, 270px';
     }
+    image.width = 640; image.height = 640;
+    image.alt = item.name;
+    image.loading = className === 'detail' ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    frame.append(image);
     return frame;
   }
   function showDish(item) {
-    document.querySelector('#dish-photo').replaceChildren(photoNode(item));
+    document.querySelector('#dish-photo').replaceChildren(photoNode(item, 'detail'));
     document.querySelector('#dish-category').textContent = item.category;
     document.querySelector('#dish-name').textContent = item.name;
     document.querySelector('#dish-description').textContent = item.description;
@@ -167,7 +161,7 @@
         if (text.includes('говя')) keywords += ' говядина beef ';
         if (text.includes('свин')) keywords += ' свинина pork ';
         if (text.includes('рамен')) keywords += ' ramen ';
-        const haystack = normalize(item.name + ' ' + item.description + ' ' + item.category + ' ' + (item.source?.aliases || []).join(' ') + keywords);
+        const haystack = normalize(item.name + ' ' + item.description + ' ' + item.category + ' ' + (item.aliases || []).join(' ') + keywords);
         return words.every(word => haystack.includes(word));
       }
       if (item.food !== (kind === 'food')) return false;
@@ -249,7 +243,8 @@
     document.querySelector('#catalog-art-view').hidden = mode !== 'drawings';
   }
   function renderRoute() {
-    const open = location.hash.startsWith('#menu/all');
+    if (location.hash.startsWith('#menu/all')) history.replaceState(null, '', menuURL.pathname);
+    const open = location.pathname === menuURL.pathname || location.hash.startsWith('#menu/all');
     const changed = open !== !page.hidden;
     if (open && changed) {
       landingScroll = window.scrollY;
@@ -258,7 +253,8 @@
     landing.hidden = open;
     page.hidden = !open;
     document.body.classList.toggle('catalog-open', open);
-    document.title = open ? 'Меню — Чайхана Базилик' : initialTitle;
+    document.title = open ? 'Меню и цены — Чайхана Базилик во Владимире' : initialTitle;
+    document.querySelector('link[rel="canonical"]').href = open ? menuURL.href : siteRoot.href;
     if (open) {
       if (!rendered) { renderCategories(); renderCatalog(); }
       if (changed) {
@@ -274,14 +270,14 @@
   }
   function backToBar() {
     landingScroll = 0;
-    history.replaceState(null, '', '#top');
+    history.pushState(null, '', siteRoot.pathname + '#top');
     renderRoute();
   }
   document.addEventListener('click', event => {
     const open = event.target.closest('[data-open-menu]');
     if (open) {
       event.preventDefault();
-      history.pushState({ teburasiMenu: true }, '', '#menu/all');
+      history.pushState({ teburasiMenu: true }, '', menuURL.pathname);
       renderRoute();
     }
     const back = event.target.closest('[data-menu-back]');
@@ -299,12 +295,16 @@
     scrollToControls();
   }));
   document.querySelectorAll('[data-full-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.fullMode)));
+  let searchTimer;
   search.addEventListener('input', () => {
-    category = 'all';
-    renderCategories();
-    renderCatalog();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      category = 'all';
+      renderCategories();
+      renderCatalog();
+    }, 120);
   });
-  function resetSearch() { search.value = ''; category = 'all'; renderCategories(); renderCatalog(); search.focus(); }
+  function resetSearch() { clearTimeout(searchTimer); search.value = ''; category = 'all'; renderCategories(); renderCatalog(); search.focus(); }
   clear.addEventListener('click', resetSearch);
   document.querySelector('#reset-menu-search').addEventListener('click', resetSearch);
   document.querySelector('.skip-link').addEventListener('click', event => {

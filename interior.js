@@ -7,8 +7,8 @@
     node.className = 'pendant ' + className;
     node.setAttribute('aria-hidden', 'true');
     const img = document.createElement('img');
-    img.src = 'assets/basilik/interior/orange-pendant.webp';
-    img.alt = ''; img.width = 480; img.height = 640; img.decoding = 'async';
+    img.src = 'assets/optimized/orange-pendant.webp';
+    img.loading = 'lazy'; img.alt = ''; img.width = 480; img.height = 640; img.decoding = 'async';
     node.append(img);
     return node;
   }
@@ -30,7 +30,7 @@
       if (!title.querySelector('.category-pendant')) title.append(pendant('category-pendant'));
     });
   }
-  new MutationObserver(mountCategoryLights).observe(document.querySelector('#catalog-results'),{childList:true,subtree:true});
+  new MutationObserver(mountCategoryLights).observe(document.querySelector('#catalog-results'),{childList:true});
   mountCategoryLights();
   // Align the two different stems across adjoining green wall sections.
   let frame=0;
@@ -44,4 +44,14 @@
     fixture.classList.add('fixture-waiting');
     const observer=new IntersectionObserver(entries=>{if(!entries.some(entry=>entry.isIntersecting))return;fixture.classList.remove('fixture-waiting');fixture.classList.add('fixture-arrived');observer.disconnect();},{threshold:.1});observer.observe(fixture);
   }
+  // Stop decorative animation work when its scene is outside the viewport.
+  if ('IntersectionObserver' in window) {
+    const motion = new IntersectionObserver(entries => entries.forEach(entry => {
+      entry.target.style.setProperty('--motion-state', entry.isIntersecting ? 'running' : 'paused');
+    }));
+    document.querySelectorAll('.hero-art,.scene-lights,.route-illustration').forEach(node => motion.observe(node));
+  }
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('page-idle', document.hidden);
+  });
 })();

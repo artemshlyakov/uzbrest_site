@@ -1,0 +1,22 @@
+{
+  "assets/basilik/host.webp": {
+    "src": "assets/optimized/host-1152.webp",
+    "srcset": "assets/optimized/host-768.webp 768w, assets/optimized/host-1152.webp 1152w, assets/optimized/host-1536.webp 1536w"
+  },
+  "assets/basilik/interior/restaurant-photo.jpg": {
+    "src": "assets/optimized/restaurant-photo-1152.webp",
+    "srcset": "assets/optimized/restaurant-photo-768.webp 768w, assets/optimized/restaurant-photo-1152.webp 1152w, assets/optimized/restaurant-photo-1536.webp 1536w"
+  },
+  "assets/basilik/bukhara-illustration.webp": {
+    "src": "assets/optimized/bukhara-1152.webp",
+    "srcset": "assets/optimized/bukhara-768.webp 768w, assets/optimized/bukhara-1152.webp 1152w, assets/optimized/bukhara-1536.webp 1536w"
+  },
+  "assets/basilik/registan-illustration.webp": {
+    "src": "assets/optimized/registan-1152.webp",
+    "srcset": "assets/optimized/registan-768.webp 768w, assets/optimized/registan-1152.webp 1152w, assets/optimized/registan-1536.webp 1536w"
+  },
+  "assets/basilik/dastarkhan.webp": {
+    "src": "assets/optimized/dastarkhan-1152.webp",
+    "srcset": "assets/optimized/dastarkhan-768.webp 768w, assets/optimized/dastarkhan-1152.webp 1152w, assets/optimized/dastarkhan-1536.webp 1536w"
+  }
+}

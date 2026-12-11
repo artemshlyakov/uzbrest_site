@@ -99,10 +99,21 @@ const photos = [
 const drawings = window.TEBURASI_MENU.pages.map(page => [(page.fullSrc || page.src).replace(/^assets\//, ''), page.title]);
 let galleryItems = photos;
 let galleryIndex = 0;
+let galleryRequest = 0;
 function renderGallery() {
   const [file, description] = galleryItems[galleryIndex];
   const image = document.querySelector('#gallery-image');
-  image.src = window.TEBURASI_ASSETS?.['assets/' + file] || 'assets/' + file;
+  const request = ++galleryRequest;
+  const fullSrc = window.TEBURASI_ASSETS?.['assets/' + file] || 'assets/' + file;
+  image.decoding = 'async';
+  image.src = galleryItems === drawings ? window.TEBURASI_MENU.pages[galleryIndex].src : fullSrc;
+  if (galleryItems === drawings) {
+    const full = new Image();
+    full.src = fullSrc;
+    full.decode().then(() => {
+      if (request === galleryRequest && gallery.open) image.src = fullSrc;
+    }).catch(() => {}); // Keep the readable preview if the full sheet cannot load.
+  }
   image.alt = description;
   document.querySelector('#gallery-description').textContent = description;
   document.querySelector('#gallery-count').textContent = String(galleryIndex + 1) + ' / ' + String(galleryItems.length);

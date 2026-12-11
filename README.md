@@ -63,3 +63,5 @@ python3 scripts/export-illustrated-menu.py --append
 ```
 
 Первые семь листов защищены проверкой SHA256. Базовый `build-illustrated-menu.py` предназначен для отдельной правки первоначальной коллекции и в обновлении дополнительных страниц не запускается. Состав новых листов и привязки иллюстраций описаны в `scripts/data/illustrated-menu-extension.json`. Поле `fullSrc` используется галереей для увеличения.
+
+Оптимизация, проверенные показатели и порядок обновления ресурсов: [PERFORMANCE_SEO.md](PERFORMANCE_SEO.md). После изменения CSS или меню запускайте `python3 scripts/build-seo.py`, чтобы обновить собранный `site.css` и HTML-страницу `/menu/`.

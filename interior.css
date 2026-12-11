@@ -2,10 +2,10 @@
 .hero-shell,#place,#menu,#visit,#full-menu-page{position:relative;isolation:isolate}
 .vine-wall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;--left-vine:clamp(170px,23vw,370px);--right-vine:clamp(160px,19vw,310px)}
 .vine-wall:before,.vine-wall:after{content:"";position:absolute;top:0;bottom:0;background-repeat:repeat-y;background-size:100% auto;pointer-events:none}
-.vine-wall:before{width:var(--left-vine);left:-75px;background-image:url('assets/basilik/interior/climbing-vine.webp');background-position:0 var(--vine-offset,0px);opacity:.43}
-.vine-wall:after{width:var(--right-vine);right:-65px;background-image:url('assets/basilik/interior/vine-companion.webp');background-position:0 calc(var(--vine-offset,0px) - 190px);opacity:.5}
+.vine-wall:before{width:var(--left-vine);left:-75px;background-image:url('assets/optimized/climbing-vine.webp');background-position:0 var(--vine-offset,0px);opacity:.43}
+.vine-wall:after{width:var(--right-vine);right:-65px;background-image:url('assets/optimized/vine-companion.webp');background-position:0 calc(var(--vine-offset,0px) - 190px);opacity:.5}
 /* The hero has one low branch emerging into the green wall, not a mirrored frame. */
-.hero-shell .vine-wall:before{top:auto;bottom:-105px;left:-125px;width:clamp(310px,38vw,550px);height:250px;background-image:url('assets/basilik/interior/grapevine.webp');background-repeat:no-repeat;background-size:100% auto;background-position:left bottom;opacity:.38;transform:rotate(-8deg);transform-origin:left bottom}
+.hero-shell .vine-wall:before{top:auto;bottom:-105px;left:-125px;width:clamp(310px,38vw,550px);height:250px;background-image:url('assets/optimized/grapevine.webp');background-repeat:no-repeat;background-size:100% auto;background-position:left bottom;opacity:.38;transform:rotate(-8deg);transform-origin:left bottom}
 .hero-shell .vine-wall:after{display:none}
 .hero-shell>.header,.hero-shell>.hero,#place>.wrap,#menu>.wrap,#visit>.wrap,#full-menu-page .wrap{position:relative;z-index:1}
 .hero-photo{opacity:.17}.hero-photo img{object-position:center 65%}
@@ -51,3 +51,6 @@
 #visit .vine-wall,#full-menu-page .vine-wall{mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 130px),transparent 100%)}
 /* Leave the small address copy quiet while keeping growth at the outer edge. */
 #visit .vine-wall:before{mask-image:linear-gradient(90deg,#000 20%,#0007 60%,transparent 90%)}
+
+.steam,.scene-pendant,.frame-pendant{animation-play-state:var(--motion-state,running)}
+.page-idle .steam,.page-idle .scene-pendant,.page-idle .frame-pendant{animation-play-state:paused}

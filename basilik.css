@@ -107,7 +107,7 @@ body,html.menu-route{background:var(--surface)}
  --ink:var(--leaf-ink);--red:var(--leaf-accent);--teal:var(--leaf-accent);
  color:var(--leaf-ink);
  background-color:var(--surface);
- background-image:linear-gradient(#355b38ad,#355b38ad),url('assets/basilik/basil-leaf-texture.webp');
+ background-image:linear-gradient(#355b38ad,#355b38ad),url('assets/optimized/basil-leaf-texture.webp');
  background-size:auto,960px 960px;
 }
 .paper-section:before{display:none}
@@ -132,7 +132,7 @@ body,html.menu-route{background:var(--surface)}
 
 /* Let the tilted ribbon paint vertically, clipping only horizontal overscan.
    Shared leaf texture behind sections removes the old flat green gutters. */
-body{background-color:var(--surface);background-image:linear-gradient(#355b38ad,#355b38ad),url('assets/basilik/basil-leaf-texture.webp');background-size:auto,960px 960px}
+body{background-color:var(--surface);background-image:linear-gradient(#355b38ad,#355b38ad),url('assets/optimized/basil-leaf-texture.webp');background-size:auto,960px 960px}
 .paper-section{background:none}
 .ticker-trim{overflow-x:clip;overflow-y:visible;margin-block:0;padding-block:0}
 .hero-shell:after,.evening:before,.evening:after{display:none}
