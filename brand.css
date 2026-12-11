@@ -1,0 +1,59 @@
+/* Customer-approved transparent PNGs, sized independently at the three marked locations. */
+.brand{gap:12px;flex-shrink:0}
+.brand .brand-name{font-size:0;line-height:1;letter-spacing:0;transform:none;display:block;max-width:none;flex-shrink:0}
+.brand .brand-prefix{display:block;font:700 30px/1 var(--display);letter-spacing:1px;margin-bottom:1px}
+.brand img.brand-wordmark{display:block;width:100px;height:auto;max-height:none;object-fit:contain;clip-path:none;transform:none}
+.brand img.brand-round{display:block;width:64px;height:64px;max-height:none;object-fit:contain;clip-path:none;transform:none;flex-shrink:0}
+/* Retain the original heading's flow height, so the existing copy and buttons keep their positions. */
+.hero h1{width:462.734px;height:259.344px;font-size:0;line-height:1;text-shadow:none}
+.hero h1 .hero-title-prefix{position:absolute;left:0;top:0;font:700 43px/1 var(--display);margin:0;letter-spacing:3px}
+.hero-wordmark{position:absolute;left:0;top:35px;width:430px;height:auto;max-width:none}
+.hero h1 .hero-title-note{position:absolute;left:238px;bottom:8px;top:auto;margin:0;font:400 25px/1.35 var(--hand);letter-spacing:0;white-space:nowrap;transform:rotate(-3deg)}
+.footer-word{display:flex;align-items:center;justify-content:center;gap:28px;opacity:1;text-shadow:none;padding-block:12px;line-height:1}
+.footer-word .footer-prefix{font:700 96px/1 var(--display);letter-spacing:4px;flex-shrink:0}
+.footer-wordmark{display:block;width:430px;height:auto;flex-shrink:0}
+.footer-round{display:block;width:135px;height:135px;flex-shrink:0;transform:translateY(-18px)}
+@media(max-width:1100px){
+ .hero h1{width:424.984px;height:243.281px}
+ .hero-wordmark{width:405px;top:32px}
+ .hero h1 .hero-title-note{left:220px;bottom:6px;font-size:23px}
+ .footer-word{gap:23px}
+ .footer-word .footer-prefix{font-size:78px}
+ .footer-wordmark{width:355px}.footer-round{width:110px;height:110px;transform:translateY(-15px)}
+}
+@media(max-width:820px) and (min-width:621px){
+ .header{gap:12px}
+ .brand{gap:8px}.brand .brand-prefix{font-size:24px}
+ .brand img.brand-wordmark{width:82px}.brand img.brand-round{width:46px;height:46px}
+}
+@media(max-width:740px) and (min-width:621px){
+ .brand{gap:6px}.brand img.brand-wordmark{width:70px}.brand img.brand-round{width:40px;height:40px}
+}
+@media(max-width:820px){
+ .hero h1{width:353.672px;height:216.344px}
+ .hero h1 .hero-title-prefix{font-size:36px}
+ .hero-wordmark{width:350px;top:30px}
+ .hero h1 .hero-title-note{left:190px;bottom:-4px;font-size:21px}
+ .footer-word{gap:18px}
+ .footer-word .footer-prefix{font-size:64px}
+ .footer-wordmark{width:300px}.footer-round{width:96px;height:96px;transform:translateY(-13px)}
+}
+@media(max-width:620px){
+ .brand{gap:10px}.brand .brand-prefix{font-size:24px;letter-spacing:1px}
+ .brand img.brand-wordmark{width:96px}.brand img.brand-round{width:54px;height:54px}
+ .hero h1{width:255.547px;height:173.141px}
+ .hero h1 .hero-title-prefix{font-size:32px;letter-spacing:2px}
+ .hero-wordmark{width:255px;top:25px}
+ .hero h1 .hero-title-note{left:130px;bottom:0;font-size:19px;max-width:none;text-align:left}
+ .footer-word{display:grid;grid-template-columns:230px 72px;justify-content:center;column-gap:16px;row-gap:12px;padding-block:14px}
+ .footer-word .footer-prefix{grid-column:1/-1;font-size:36px;letter-spacing:2px;text-align:left;margin:0}
+ .footer-wordmark{width:230px}.footer-round{width:72px;height:72px;transform:translateY(-10px)}
+}
+@media(max-width:360px){
+ .hero h1{width:230.938px;height:163.078px}
+ .hero h1 .hero-title-prefix{font-size:30px}
+ .hero-wordmark{width:235px;top:25px}
+ .hero h1 .hero-title-note{left:115px;bottom:-1px;font-size:18px}
+ .footer-word{grid-template-columns:200px 64px;column-gap:12px}
+ .footer-wordmark{width:200px}.footer-round{width:64px;height:64px}
+}
