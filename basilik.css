@@ -1,7 +1,7 @@
 /* Conservative adaptation. Typography, framing, composition and motion come
    from the three restored Teburasi stylesheets. */
-:root{--paper:#f2e6cd;--ink:#263b2e;--red:#6b2034;--teal:#3f613c;--mustard:#d7b968}
-.hero-shell{background:radial-gradient(ellipse at 80% 80%,#85413433,transparent 55%),#451b2b}
+:root{--paper:#f2e6cd;--ink:#263b2e;--red:#6b2034;--hero-burgundy:#451b2b;--teal:#3f613c;--mustard:#d7b968}
+.hero-shell{background:radial-gradient(ellipse at 80% 80%,#85413433,transparent 55%),var(--hero-burgundy)}
 /* Keep the original quiet hand-drawn texture, without the replacement SVG
    pattern or the lattice introduced during the first adaptation. */
 .hero-photo{display:block;opacity:.17;clip-path:none;mask-image:linear-gradient(90deg,transparent,#000 42%),linear-gradient(180deg,transparent,#000 14%,#000 82%,transparent);mask-composite:intersect}
