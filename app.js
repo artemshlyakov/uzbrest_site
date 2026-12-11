@@ -20,16 +20,33 @@ const nextMonth = document.querySelector('#month-next');
 const errorMessage = document.querySelector('#booking-error');
 const fallback = document.querySelector('#booking-fallback');
 
+let navCloseTimer;
 function setNav(open) {
-  mobileNav.hidden = !open;
+  clearTimeout(navCloseTimer);
   navToggle.setAttribute('aria-expanded', String(open));
   navToggle.setAttribute('aria-label', open ? 'Закрыть навигацию' : 'Открыть навигацию');
+  mobileNav.inert = !open;
+  if (open) {
+    mobileNav.hidden = false;
+    void mobileNav.offsetHeight;
+    mobileNav.classList.add('is-open');
+  } else {
+    mobileNav.classList.remove('is-open');
+    navCloseTimer = setTimeout(() => { mobileNav.hidden = true; }, 320);
+  }
 }
-navToggle.addEventListener('click', () => setNav(mobileNav.hidden));
+navToggle.addEventListener('click', () => setNav(navToggle.getAttribute('aria-expanded') !== 'true'));
 mobileNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setNav(false)));
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !mobileNav.hidden) setNav(false);
+  if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+    setNav(false);
+    navToggle.focus();
+  }
 });
+window.matchMedia('(min-width:621px)').addEventListener('change', event => {
+  if (event.matches) setNav(false);
+});
+mobileNav.inert = true;
 
 function syncDialogState() {
   document.body.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
