@@ -83,7 +83,7 @@ function readChoice() {
 function applyChoice(value) {
   notice.hidden = Boolean(value);
   document.querySelector('#choice-state').textContent = value === 'yes'
-    ? 'Загрузка карты разрешена.' : 'Загрузка карты отключена.';
+    ? 'Необязательные cookie разрешены.' : 'Необязательные cookie отключены.';
   if (!gate) return;
   const frame = gate.parentElement.querySelector('iframe');
   gate.hidden = value === 'yes';
@@ -118,88 +118,120 @@ document.querySelectorAll('[data-consent]').forEach(button => button.onclick = (
   applyChoice(value);
 });
 
-// One viewer for the printed menu, interior and Bukhara illustration.
+// Both galleries follow the finger using the browser's native scrolling and snapping.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stage = gallery.querySelector('.viewport');
 const zoom = gallery.querySelector('.viewer-zoom');
+const pages = JSON.parse(document.querySelector('#menu-pages').textContent);
+const photos = JSON.parse(document.querySelector('#photos')?.textContent || '[]');
+const album = document.querySelector('.album-track');
 let slides = [], current = 0;
+
+function position(track) {
+  return Math.max(0, Math.min(track.children.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+}
+function goTo(track, index, instant = false) {
+  const count = track.children.length;
+  const target = (index + count) % count;
+  track.scrollTo({left: track.clientWidth * target, behavior: instant || reducedMotion.matches ? 'instant' : 'smooth'});
+}
 function zoomTo(on) {
-  stage.classList.toggle('zoomed', on);
+  const frame = stage.children[current];
+  if (!frame) return;
+  if (on) frame.querySelector('img').src = slides[current].src;
+  frame.classList.toggle('zoomed', on);
+  stage.classList.toggle('zoom-active', on);
   zoom.textContent = on ? '−' : '+';
   zoom.setAttribute('aria-pressed', String(on));
   zoom.setAttribute('aria-label', on ? 'Уменьшить' : 'Увеличить');
-  stage.scrollTo(0, 0);
+  frame.scrollTo(0, 0);
 }
-function showSlide(delta) {
-  current = (current + delta + slides.length) % slides.length;
-  zoomTo(false);
-  const slide = slides[current];
-  const img = new Image();
-  img.id = 'gallery-image';
-  img.alt = slide.title;
-  img.onerror = () => {
-    img.onerror = null;
-    if (slide.preview) img.src = slide.preview;
-  };
-  img.src = slide.src;
-  stage.replaceChildren(img);
-  document.querySelector('#gallery-description').textContent = slide.title;
+function displaySlide(index) {
+  current = index;
+  const item = slides[current];
+  document.querySelector('#gallery-description').textContent = item.title;
   document.querySelector('#gallery-count').textContent = slides.length > 1 ? (current + 1) + ' / ' + slides.length : '';
-  gallery.querySelectorAll('[data-step]').forEach(b => b.hidden = slides.length < 2);
+  // Only the visible frame needs the large file. Preload adjacent previews.
+  for (const n of [current, current - 1, current + 1]) {
+    const slide = slides[n];
+    if (!slide) continue;
+    const image = stage.children[n].firstChild;
+    if (n === current && stage.clientWidth > 720) {
+      image.src = slide.src;
+    } else if (!image.hasAttribute('src')) image.src = slide.preview || slide.src;
+  }
 }
 function openViewer(list, index) {
   slides = list;
-  current = index;
-  showSlide(0);
+  stage.replaceChildren(...slides.map(slide => {
+    const frame = document.createElement('div');
+    const img = new Image();
+    img.alt = slide.title;
+    img.decoding = 'async';
+    img.onerror = () => {
+      img.onerror = null;
+      if (slide.preview) img.src = slide.preview;
+    };
+    frame.append(img);
+    return frame;
+  }));
+  gallery.querySelectorAll('[data-step]').forEach(b => b.hidden = slides.length < 2);
   gallery.showModal();
   syncDialogState();
+  goTo(stage, index, true);
+  displaySlide(index);
+  zoomTo(false);
 }
-zoom.onclick = () => zoomTo(!stage.classList.contains('zoomed'));
-gallery.querySelectorAll('[data-step]').forEach(b => b.onclick = () => showSlide(Number(b.dataset.step)));
-gallery.onkeydown = e => {
-  if (stage.classList.contains('zoomed')) return;
-  if (e.key === 'ArrowLeft') showSlide(-1);
-  if (e.key === 'ArrowRight') showSlide(1);
-};
-function swipe(node, move) {
-  let start;
-  node.addEventListener('touchstart', e => {
-    start = e.touches.length === 1 ? e.touches[0] : null;
-  }, {passive:true});
-  node.addEventListener('touchend', e => {
-    if (!start || node.classList.contains('zoomed')) return;
-    const dx = e.changedTouches[0].clientX - start.clientX;
-    const dy = e.changedTouches[0].clientY - start.clientY;
-    if (Math.abs(dx) > Math.max(45, 1.5 * Math.abs(dy))) move(dx < 0 ? 1 : -1);
-    start = null;
-  }, {passive:true});
-}
-swipe(stage, showSlide);
-const courtyard = document.querySelector('.courtyard-photo');
-if (courtyard) courtyard.onclick = () => openViewer([{title:'Бухара. Минарет Калян',src:'assets/basilik/bukhara-illustration.webp'}], 0);
-const pages = JSON.parse(document.querySelector('#menu-pages').textContent);
-document.querySelectorAll('[data-sheet]').forEach(link => link.onclick = e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault();
-  openViewer(pages, Number(link.dataset.sheet));
-});
-const album = document.querySelector('.album');
-if (album) {
-  const photos = JSON.parse(document.querySelector('#photos').textContent);
-  const cover = album.querySelector('.album-cover');
-  let index = 0;
-  gallery.addEventListener('close', () => {
-    if (slides === photos) move(current - index);
-  });
-  function move(delta) {
-    index = (index + delta + photos.length) % photos.length;
-    const photo = photos[index];
-    const img = cover.querySelector('img');
-    img.src = photo.preview;
-    img.alt = photo.title;
-    cover.href = photo.src;
-    album.querySelector('output').textContent = (index + 1) + ' / ' + photos.length;
+stage.addEventListener('scroll', () => {
+  if (!gallery.open) return;
+  const index = position(stage);
+  if (current !== index) {
+    zoomTo(false);
+    displaySlide(index);
   }
-  cover.onclick = e => { e.preventDefault(); openViewer(photos, index); };
-  album.querySelectorAll('[data-move]').forEach(b => b.onclick = () => move(Number(b.dataset.move)));
-  swipe(cover, move);
+});
+function step(delta) {
+  zoomTo(false);
+  goTo(stage, current + delta);
+}
+zoom.onclick = () => zoomTo(!stage.classList.contains('zoom-active'));
+gallery.querySelectorAll('[data-step]').forEach(b => b.onclick = () => step(Number(b.dataset.step)));
+gallery.onkeydown = e => {
+  if (stage.classList.contains('zoom-active')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    step(e.key === 'ArrowLeft' ? -1 : 1);
+  }
+};
+gallery.addEventListener('close', () => {
+  if (album && slides === photos) goTo(album, current, true);
+  stage.classList.remove('zoom-active');
+  stage.replaceChildren();
+});
+const courtyard = document.querySelector('.courtyard-photo');
+if (courtyard) courtyard.onclick = () => openViewer([{
+  title:'Роспись зала чайханы «Базилик»', src:'assets/venue/mural.webp', preview:'assets/venue/mural-small.webp'
+}], 0);
+
+function viewerLink(link, list, index) {
+  link.onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    openViewer(list, index);
+  };
+}
+document.querySelectorAll('[data-sheet]').forEach(link => viewerLink(link, pages, Number(link.dataset.sheet)));
+if (album) {
+  const count = document.querySelector('.album-bar output');
+  album.querySelectorAll('a').forEach((link, index) => viewerLink(link, photos, index));
+  function updateAlbum() {
+    const number = position(album) + 1;
+    count.textContent = number + ' / ' + photos.length;
+    album.parentElement.style.setProperty('--progress', (number * 100 / photos.length) + '%');
+  }
+  updateAlbum();
+  album.addEventListener('scroll', () => {
+    if (parseInt(count.textContent, 10) !== position(album) + 1) updateAlbum();
+  });
+  document.querySelectorAll('[data-move]').forEach(b => b.onclick = () => goTo(album, position(album) + Number(b.dataset.move)));
 }

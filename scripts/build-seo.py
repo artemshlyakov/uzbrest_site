@@ -13,7 +13,7 @@ pages=venue['pages']
 TITLE='Чайхана Базилик — ресторан узбекской кухни во Владимире'
 DESC='Узбекская кухня во Владимире. Посмотрите меню и интерьер чайханы «Базилик». Плов, манты, самса, лепёшки и чай за общим столом.'
 MENU_TITLE='Меню Чайханы Базилик — узбекская кухня во Владимире'
-MENU_DESC='Меню ресторана «Чайхана Базилик» во Владимире. Узбекский плов, манты, самса из тандыра и лепёшки.'
+MENU_DESC='Меню ресторана «Чайхана Базилик» во Владимире. Плов, манты, лагман, самса, шашлык на мангале, узбекские супы, десерты и чай.'
 restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
 restaurant['image']=[URL+photo['src'] for photo in photos]
 if venue['phone']:
@@ -64,9 +64,11 @@ if venue['message']:
  contacts.append(f'<a class="pill" href="{e(venue["message"])}" target="_blank" rel="noopener noreferrer">Написать</a>')
 section('contacts',''.join(contacts) or '<p>Бронирование откроется чуть позже.<br>Здесь появятся телефон и ссылка для связи.</p>')
 
-first=photos[0]
+photo_links=''.join(
+ f'<a class="album-cover" href="{e(item["src"])}"><img width="{item.get("width",900)}" height="{item.get("height",675)}" src="{e(item["preview"])}" alt="{e(item["title"])}" loading="lazy" decoding="async"/></a>'
+ for item in photos)
 section('photos',f'''<div class="album" id="gallery" role="region" aria-label="Галерея ресторана">
-<a class="album-cover" href="{e(first['src'])}"><img width="900" height="675" src="{e(first['preview'])}" alt="{e(first['title'])}" loading="lazy" decoding="async"/></a>
+<div class="album-track snap-track">{photo_links}</div>
 <div class="album-bar"><span>Галерея ресторана</span><button data-move="-1" aria-label="Предыдущий снимок">‹</button><output>1 / {len(photos)}</output><button data-move="1" aria-label="Следующий снимок">›</button></div>
 </div>'''+payload('photos',photos))
 
@@ -76,7 +78,9 @@ dishes=[name for name,_ in specials] if not pages else list(dict.fromkeys(d for 
 def card(index):
  if pages:
   page=pages[index]
-  return f'''<a href="{e(page['src'])}" data-sheet="{index}" class="sheet"><img loading="lazy" decoding="async" width="{page['width']}" height="{page['height']}" src="{e(page['preview'])}" alt="{e(page['title'])}"/><span>{e(page['title'])} <svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-zoom-in"/></svg></span></a>'''
+  responsive = (f' srcset="{e(page["thumb"])} 400w, {e(page["preview"])} 720w" '
+                'sizes="(max-width:900px) 44vw, 265px"') if page.get('thumb') else ''
+  return f'''<a href="{e(page['src'])}" data-sheet="{index}" class="sheet"><img loading="lazy" decoding="async" width="{page['width']}" height="{page['height']}" src="{e(page['preview'])}"{responsive} alt="Страница меню — {e(page['title'])}"/><span>{e(page['title'])} <svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-zoom-in"/></svg></span></a>'''
  name,copy=specials[index]
  return f'<div class="special"><span aria-hidden="true">✻</span><h3>{name}</h3><p>{copy}</p></div>'
 featured=[n for n,p in enumerate(pages) if p.get('featured')] or list(range(min(4,len(pages) or 4)))

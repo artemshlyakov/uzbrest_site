@@ -21,15 +21,25 @@ def check_layout(page):
     assert '₽' not in page.locator('body').inner_text()
 
 
-def viewer(page, count):
+def viewer(page, count, start=0):
     page.locator('#gallery-dialog').wait_for()
-    img = page.locator('#gallery-image')
-    for _ in range(count):
-        img.evaluate('image => image.decode()')
+    assert page.locator('.viewport img').count() == count
+    for i in range(count):
+        index = (start + i) % count
         if count > 1:
+            page.wait_for_function("label => document.querySelector('#gallery-count').textContent === label",
+                                   arg=f'{index+1} / {count}')
+        img = page.locator('.viewport img').nth(index)
+        img.evaluate('image => image.decode()')
+        assert img.evaluate('''image => {
+            const viewport = image.closest('.viewport');
+            return Math.abs(image.getBoundingClientRect().left - viewport.getBoundingClientRect().left) < 2;
+        }''')
+        if i < count - 1:
             page.keyboard.press('ArrowRight')
     page.locator('.viewer-zoom').click()
-    assert page.locator('.viewport.zoomed').is_visible()
+    assert page.locator('.viewport .zoomed').is_visible()
+    page.locator('.zoomed img').evaluate('image => image.decode()')
     page.keyboard.press('Escape')
     page.locator('#gallery-dialog').wait_for(state='hidden')
 
@@ -63,11 +73,16 @@ with sync_playwright() as pw:
         page.locator('footer [data-settings]').click()
         page.locator('#privacy [data-consent=no]').click()
         assert not page.locator('iframe').count()
-        page.locator('.album-bar [data-move="1"]').click()
         photos = json.loads(page.locator('#photos').text_content())
-        assert page.locator('.album-cover').get_attribute('href') == photos[1 % len(photos)]['src']
-        page.locator('.album-cover').click()
-        viewer(page, len(photos))
+        assert len(photos) == page.locator('.album-cover').count()
+        if width <= 620:
+            assert page.locator('.album-bar [data-move="1"]').is_hidden()
+            page.locator('.album-track').evaluate('el => el.scrollTo(el.clientWidth,0)')
+        else:
+            page.locator('.album-bar [data-move="1"]').click()
+        page.get_by_text(f'2 / {len(photos)}',exact=True).wait_for()
+        page.locator('.album-cover').nth(1).click()
+        viewer(page, len(photos), 1)
         page.locator('.courtyard-photo').click()
         viewer(page, 1)
         if width <= 620:
@@ -89,10 +104,11 @@ with sync_playwright() as pw:
         else:
             assert page.locator('.special').count() == 4
         page.locator('[data-booking]:visible').first.click()
-        page.locator('#booking-dialog a[href="./#map"]').click()
-        page.wait_for_url(BASE+'#map')
-        assert page.locator('.map-gate').is_visible()
-        page.locator('footer a[href="privacy/"]').click()
+        link = page.locator('#booking-dialog a[href^="https://yandex.ru/maps/"]')
+        assert link.get_attribute('target') == '_blank'
+        assert link.get_attribute('href').endswith('/192/vladimir/')
+        page.keyboard.press('Escape')
+        page.locator('.catalog-bottom a[href="privacy/"]').click()
         page.wait_for_url(BASE+'privacy/')
         check_layout(page)
         assert not errors, errors

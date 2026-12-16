@@ -71,6 +71,12 @@ if (winter) {
   document.querySelectorAll('.brand-badge').forEach(host => garland(host, 'rim', 16));
   document.querySelectorAll('.floating-nav').forEach(host => garland(host, 'rim', 32));
   garland(document.querySelector('.invitation'), 'drape', 18);
+  document.querySelectorAll('.sheet').forEach(host => garland(host, 'drape', 12));
+  document.querySelectorAll('.city-frame').forEach(host => garland(host, 'rim', 66));
+  document.querySelectorAll('.evening').forEach(host => {
+    garland(host, 'drape', 42);
+    garland(host, 'drape lower', 42);
+  });
   if ('IntersectionObserver' in window) {
     const lights = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
       target.style.setProperty('--motion-state', isIntersecting ? 'running' : 'paused');

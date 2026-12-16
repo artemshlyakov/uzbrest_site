@@ -47,6 +47,10 @@ for number, path in enumerate(files, 1):
     image.save(root / preview, quality=87 if menu else 80, method=5)
     label = ('Меню, страница ' if menu else 'Интерьер чайханы, фото ') + str(number)
     entry = dict(previous.get(src, {'title': label}), src=src, preview=preview, width=width, height=height)
+    if menu:
+        entry['thumb'] = stem + '-thumb.webp'
+        image.thumbnail((400, 600), Image.Resampling.LANCZOS)
+        image.save(root / entry['thumb'], quality=81, method=5)
     entries.append(entry)
     print(number, path.name, src)
 venue[args.kind] = entries
