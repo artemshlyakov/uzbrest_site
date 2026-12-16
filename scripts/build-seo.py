@@ -7,67 +7,102 @@ from html import escape as e
 import json,os,re,hashlib
 ROOT=Path(__file__).resolve().parents[1]
 URL=os.environ.get('SITE_URL','https://artemshlyakov.github.io/uzbrest_site/').rstrip('/')+'/'
-raw=(ROOT/'menu-data.js').read_text();data=json.loads(raw[raw.index('{'):raw.rindex('}')+1])
+venue=json.loads((ROOT/'venue.json').read_text())
+photos=venue['photos']
+pages=venue['pages']
 TITLE='Чайхана Базилик — ресторан узбекской кухни во Владимире'
-DESC='Чайхана «Базилик» во Владимире: узбекская кухня, плов, манты, самса, шашлык и шаурма. Меню с фотографиями, описаниями блюд и ценами.'
-MENU_TITLE='Меню и цены — Чайхана Базилик во Владимире'
-MENU_DESC='Меню чайханы «Базилик» во Владимире: плов, манты, лагман, шашлык, шаурма, самса, салаты и напитки. Фотографии, состав, порции и цены блюд.'
-restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'image':URL+'assets/optimized/dastarkhan-1152.webp','logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
+DESC='Узбекская кухня во Владимире. Посмотрите меню и интерьер чайханы «Базилик». Плов, манты, самса, лепёшки и чай за общим столом.'
+MENU_TITLE='Меню Чайханы Базилик — узбекская кухня во Владимире'
+MENU_DESC='Меню ресторана «Чайхана Базилик» во Владимире. Узбекский плов, манты, самса из тандыра и лепёшки.'
+restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
+restaurant['image']=[URL+photo['src'] for photo in photos]
+if venue['phone']:
+ restaurant['telephone']=venue['phone']
 def menu_schema():
- sections=[]
- for category in dict.fromkeys(i['category'] for i in data['items']):
-  items=[]
-  for i in data['items']:
-   if i['category']!=category:continue
-   item={'@type':'MenuItem','name':i['name'],'description':i['description'],'offers':{'@type':'Offer','price':str(i['price']),'priceCurrency':'RUB'}}
-   if i.get('photo'):item['image']=URL+i['photo'].get('thumbnail',i['photo']['src'])
-   items.append(item)
-  sections.append({'@type':'MenuSection','name':category,'hasMenuItem':items})
- return {'@type':'Menu','@id':URL+'menu/#menu','name':'Меню Чайханы Базилик','url':URL+'menu/','inLanguage':'ru','hasMenuSection':sections}
+ result={'@type':'Menu','@id':URL+'menu/#menu','name':'Меню Чайханы Базилик','url':URL+'menu/','inLanguage':'ru'}
+ if pages:
+  result['image']=[URL+page['src'] for page in pages]
+ if dishes: result['hasMenuItem']=[{'@type':'MenuItem','name':name} for name in dishes]
+ return result
 def metadata(menu=False):
+ cover=photos[0]['preview']
  url=URL+('menu/' if menu else '');title=MENU_TITLE if menu else TITLE;desc=MENU_DESC if menu else DESC
  graph=[restaurant,{'@type':'WebSite','@id':URL+'#website','url':URL,'name':'Чайхана Базилик','inLanguage':'ru'}, {'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':desc,'inLanguage':'ru','isPartOf':{'@id':URL+'#website'},'about':{'@id':URL+'#restaurant'}}]
+ if not menu:
+  graph.append({'@type':'ImageGallery','@id':URL+'#gallery','url':URL+'#gallery','name':'Интерьер чайханы Базилик','about':{'@id':URL+'#restaurant'},'isPartOf':{'@id':URL+'#webpage'},'image':[
+   {'@type':'ImageObject','contentUrl':URL+p['src'],'thumbnailUrl':URL+p['preview'],'caption':p['title']} for p in photos]})
  if menu:graph.extend([menu_schema(),{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Чайхана Базилик','item':URL},{'@type':'ListItem','position':2,'name':'Меню','item':URL+'menu/'}]}])
- tags=[f'<link rel="canonical" href="{url}"/>',f'<meta property="og:type" content="website"/>',f'<meta property="og:locale" content="ru_RU"/>',f'<meta property="og:site_name" content="Чайхана Базилик"/>',f'<meta property="og:title" content="{e(title)}"/>',f'<meta property="og:description" content="{e(desc)}"/>',f'<meta property="og:url" content="{url}"/>',f'<meta property="og:image" content="{URL}assets/optimized/dastarkhan-1152.webp"/>','<meta property="og:image:alt" content="Узбекский дастархан: плов, манты, лепёшка и чай"/>','<meta name="twitter:card" content="summary_large_image"/>',f'<meta name="twitter:title" content="{e(title)}"/>',f'<meta name="twitter:description" content="{e(desc)}"/>',f'<meta name="twitter:image" content="{URL}assets/optimized/dastarkhan-1152.webp"/>','<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>']
+ tags=[f'<link rel="canonical" href="{url}"/>',f'<meta property="og:type" content="website"/>',f'<meta property="og:locale" content="ru_RU"/>',f'<meta property="og:site_name" content="Чайхана Базилик"/>',f'<meta property="og:title" content="{e(title)}"/>',f'<meta property="og:description" content="{e(desc)}"/>',f'<meta property="og:url" content="{url}"/>',f'<meta property="og:image" content="{URL}{cover}"/>','<meta property="og:image:alt" content="Интерьер чайханы «Базилик» во Владимире"/>','<meta name="twitter:card" content="summary_large_image"/>',f'<meta name="twitter:title" content="{e(title)}"/>',f'<meta name="twitter:description" content="{e(desc)}"/>',f'<meta name="twitter:image" content="{URL}{cover}"/>','<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>']
  return '<!-- SEO:begin -->\n'+'\n'.join(tags)+'\n<!-- SEO:end -->'
-styles=['styles.css','redesign.css','polish.css','basilik.css','interior.css','interior-chandelier.css','brand.css']
+styles=['styles.css','redesign.css','polish.css','basilik.css','interior.css','interior-chandelier.css','brand.css','venue.css']
 bundle='\n'.join('/* '+name+' */\n'+(ROOT/name).read_text() for name in styles)
 (ROOT/'site.css').write_text(bundle)
 version=hashlib.sha256(bundle.encode()).hexdigest()[:10]
-source=(ROOT/'index.html').read_text();
+source=(ROOT/'index.html').read_text()
+source=re.sub(r'<script type="application/json" id="menu-pages">.*?</script>\n?', '', source, flags=re.S)
 for name in styles+['site.css']:
  source=re.sub(r'<link href="'+re.escape(name)+r'(?:\?[^"]*)?" rel="stylesheet"/>','',source)
 source=source.replace('</head>',f'<link href="site.css?v={version}" rel="stylesheet"/>\n</head>');source=re.sub(r'<!-- SEO:begin -->.*?<!-- SEO:end -->\n?','',source,flags=re.S)
 source=re.sub(r'<title>.*?</title>',f'<title>{TITLE}</title>',source)
 source=re.sub(r'<meta content="[^"]*" name="description"/>',f'<meta content="{DESC}" name="description"/>',source)
 source=source.replace('href="#menu/all"','href="menu/"')
-source=source.replace('Добро пожаловать в «Базилик».<br/>Владимир с восточным акцентом.','Добро пожаловать в «Базилик».<br/>Узбекская кухня во Владимире.')
 source=re.sub(r'\n{2,}', '\n', source)
-(ROOT/'index.html').write_text(source.replace('</head>',metadata()+'\n</head>'))
-# Server-render the same cards used by menu.js. Search and dialogs hydrate on load.
-def card(i):
- photo=i.get('photo');image=''
- if photo:image=f'<img src="{photo.get("thumbnail",photo["src"])}" srcset="{photo.get("srcset","")}" sizes="(max-width:620px) 44vw, (max-width:820px) 30vw, 270px" width="640" height="640" alt="{e(i["name"])}" loading="lazy" decoding="async"/>'
- price=f'{i["price"]:,}'.replace(',',' ')+' ₽'
- return f'<article class="catalog-dish"><button type="button" class="catalog-dish-photo" aria-label="Подробнее: {e(i["name"])}"><div class="catalog-photo">{image}</div></button><h3><button type="button">{e(i["name"])}</button></h3><p class="catalog-description">{e(i["description"])}</p><div class="catalog-price"><strong>{price}</strong><span>{e(i["portion"])}</span></div><div class="catalog-offers" aria-hidden="true"></div></article>'
-groups=[]
-for category in data['foodCategories']:
- groups.append('<section class="food-menu-group"><h2 class="catalog-group-title">'+e(category)+'</h2><div class="catalog-food-grid">'+''.join(card(i) for i in data['items'] if i['food'] and i['category']==category)+'</div></section>')
-menu=source.replace('<base href="./"/>','<base href="../"/>').replace('<div id="landing-site">','<div id="landing-site" hidden="">').replace('class="full-menu-page paper-section" hidden=""','class="full-menu-page paper-section"')
-# Hidden landing artwork must not compete with visible menu thumbnails.
-cut=menu.index('<main class="full-menu-page')
-hidden=menu[:cut]
-hidden=re.sub(r'fetchpriority="(?:high|low)"','',hidden)
-hidden=re.sub(r'<img(?![^>]*loading=)', '<img loading="lazy"', hidden)
-menu=hidden+menu[cut:]
-menu=menu.replace('<div id="catalog-results"></div>','<div id="catalog-results">'+''.join(groups)+'</div>')
-# A no-script visitor can also read drinks without interacting with the tabs.
-drinks='<section class="bar-menu-group"><h2>Напитки</h2>'+''.join('<article class="bar-menu-row"><h3>'+e(i['name'])+'</h3><span>'+e(i['portion'])+' · '+str(i['price'])+' ₽</span></article>' for i in data['items'] if not i['food'])+'</section>'
-menu=menu.replace('<div id="catalog-results">','<noscript>'+drinks+'</noscript><div id="catalog-results">',1)
-menu=menu.replace(f'<title>{TITLE}</title>',f'<title>{MENU_TITLE}</title>').replace(f'content="{DESC}" name="description"',f'content="{MENU_DESC}" name="description"')
-menu=menu.replace('data-menu-back="" href="#top"','data-menu-back="" href="./#top"')
-menu=menu.replace('</head>',metadata(True)+'\n</head>')
-(ROOT/'menu').mkdir(exist_ok=True);(ROOT/'menu/index.html').write_text(menu)
+def section(name, html):
+ global source
+ start,end=f'<!-- {name}:start -->',f'<!-- {name}:end -->'
+ source=source[:source.index(start)]+start+'\n'+html+'\n'+source[source.index(end):]
+
+def payload(name, values):
+ return '<script type="application/json" id="'+name+'">'+json.dumps(values,ensure_ascii=False).replace('</','<\\/')+'</script>'
+
+contacts=[]
+if venue['phone']:
+ number=re.sub(r'[^+0-9]','',venue['phone'])
+ contacts.append(f'<a class="pill" href="tel:{number}">Позвонить</a>')
+if venue['message']:
+ assert venue['message'].startswith('https://')
+ contacts.append(f'<a class="pill" href="{e(venue["message"])}" target="_blank" rel="noopener noreferrer">Написать</a>')
+section('contacts',''.join(contacts) or '<p>Бронирование откроется чуть позже.<br>Здесь появятся телефон и ссылка для связи.</p>')
+
+first=photos[0]
+section('photos',f'''<div class="album" id="gallery" role="region" aria-label="Галерея ресторана">
+<a class="album-cover" href="{e(first['src'])}"><img width="900" height="675" src="{e(first['preview'])}" alt="{e(first['title'])}" loading="lazy" decoding="async"/></a>
+<div class="album-bar"><span>Галерея ресторана</span><button data-move="-1" aria-label="Предыдущий снимок">‹</button><output>1 / {len(photos)}</output><button data-move="1" aria-label="Следующий снимок">›</button></div>
+</div>'''+payload('photos',photos))
+
+callouts=['Главный на нашем столе','Ещё один? Конечно!','С пылу, с жару','Хлебом встречаем']
+specials=[('Плов','Пряный рис, мясо и аромат большого казана.'),('Манты','Нежное тесто, сочная начинка. Всё как любим.'),('Самса','Румяная корочка. Самое вкусное внутри.'),('Лепёшка','Горячая, душистая — разломите на всех.')]
+dishes=[name for name,_ in specials] if not pages else list(dict.fromkeys(d for page in pages for d in page.get('dishes',[])))
+def card(index):
+ if pages:
+  page=pages[index]
+  return f'''<a href="{e(page['src'])}" data-sheet="{index}" class="sheet"><img loading="lazy" decoding="async" width="{page['width']}" height="{page['height']}" src="{e(page['preview'])}" alt="{e(page['title'])}"/><span>{e(page['title'])} <svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-zoom-in"/></svg></span></a>'''
+ name,copy=specials[index]
+ return f'<div class="special"><span aria-hidden="true">✻</span><h3>{name}</h3><p>{copy}</p></div>'
+featured=[n for n,p in enumerate(pages) if p.get('featured')] or list(range(min(4,len(pages) or 4)))
+section('cards','<div class="sheets highlights">'+''.join(f'<figure><span class="food-callout">{e(note)}</span>{card(index)}</figure>' for note,index in zip(callouts,featured))+'</div>')
+shared=source[source.index('<!-- shared dialogs -->'):]
+shared=shared.replace('<!-- shared dialogs -->','<!-- shared dialogs -->\n'+payload('menu-pages',pages))
+home=source[:source.index('<!-- shared dialogs -->')]+shared
+# The two routes have independent static markup and metadata.
+home=re.sub(r'(<script defer[^>]*src="[^"]+?\.js)\?[^"]+',lambda m:m[1]+'?v='+hashlib.sha256((ROOT/m[1].split('"')[-1]).read_bytes()).hexdigest()[:10],home)
+head=home[:home.index('<div id="landing-site">')]
+(ROOT/'index.html').write_text(home.replace('</head>',metadata()+'\n</head>'))
+menu=head.replace('<base href="./"/>','<base href="../"/>').replace(TITLE,MENU_TITLE).replace(DESC,MENU_DESC)
+menu=menu.replace('</head>',metadata(True)+'\n</head>').replace('href="#main"','href="menu/#main"')
+menu+='<main class="full-menu-page paper-section" id="full-menu-page"><div class="wrap catalog-heading" id="main"><div><a class="hand-note" href="./">‹ На главную</a><h1>Меню <em>чайханы</em></h1></div><p class="hand-note">Щедро. С теплом. На всех.</p></div>'
+if not pages:
+ menu+='<p class="wrap early">Обновляем меню. А пока — четыре любимых блюда.</p>'
+menu+='<div class="wrap sheets" id="menu">'+''.join(card(i).replace('<h3>', '<h2>').replace('</h3>', '</h2>') for i in range(len(pages) or 4))+'</div>'
+if pages and dishes:
+ menu+='<details class="wrap transcript"><summary>Блюда в меню</summary>'+''.join(f'<p>{e(page["title"])} — {e(", ".join(page["dishes"]))}</p>' for page in pages if page.get('dishes'))+'</details>'
+menu+='''<div class="wrap catalog-bottom"><a class="hand-link bottom-back" href="./">‹ На главную</a><div class="legal-links"><button type="button" class="settings-link" data-settings>Настройки cookie</button><a class="settings-link" href="privacy/">Конфиденциальность</a></div><button class="ink-button red-button" data-booking>Оставить нам столик</button></div>
+<nav aria-label="Действия в меню" class="catalog-mobile-bar floating-nav"><a href="./" data-menu-back>‹ На главную</a><button data-booking>Столик для своих <svg aria-hidden="true" class="ui-icon nav-seat" viewBox="0 0 32 32"><use href="#ui-seat"/></svg></button></nav></main>'''+shared
+menu=menu.replace('<use href="#','<use href="menu/#')
+(ROOT/'menu').mkdir(exist_ok=True)
+(ROOT/'menu/index.html').write_text(menu)
 (ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+URL+'sitemap.xml\n')
-(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>'+URL+'</loc></url>\n<url><loc>'+URL+'menu/</loc></url>\n</urlset>\n')
-print('Built homepage SEO, crawlable /menu/, sitemap and robots.txt')
+def sitemap_entry(path,images):
+ links=''.join(f'<image:image><image:loc>{e(URL+i["src"])}</image:loc></image:image>' for i in images)
+ return f'<url><loc>{e(URL+path)}</loc>{links}</url>'
+(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+sitemap_entry('',photos)+'\n'+sitemap_entry('menu/',pages)+'\n</urlset>\n')

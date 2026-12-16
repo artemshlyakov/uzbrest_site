@@ -1,0 +1,12 @@
+# The retired catalog is retained in Git only.
+exclude:
+  - menu-data.js
+  - menu.js
+  - scripts/
+  - README.md
+  - PERFORMANCE_SEO.md
+  - venue.json
+  - assets/menu-pages/
+  - assets/menu-food/
+  - assets/basilik/menu-pages/
+  - assets/optimized/responsive.json

@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   // Only painted walls receive vines. The evening picture and footer stay clear.
-  const walls = [...document.querySelectorAll('.hero-shell,#place,#menu,#visit,#full-menu-page')];
+  const walls = [...document.querySelectorAll('.hero-shell,#place,.menu-section,#visit,#full-menu-page')];
   function pendant(className) {
     const node = document.createElement('span');
     node.className = 'pendant ' + className;
@@ -15,6 +15,7 @@
   walls.forEach(section => {
     const wall = document.createElement('div');wall.className = 'vine-wall';wall.setAttribute('aria-hidden','true');section.prepend(wall);
   });
+  if (document.querySelector(".hero")) {
   // Each pendant is parented to the actual edge it hangs from.
   document.querySelector('.hero').append(pendant('ceiling-pendant'));
   const ribbon = document.createElement('span');ribbon.className='ribbon-lights';ribbon.setAttribute('aria-hidden','true');
@@ -23,15 +24,7 @@
   const scene = document.createElement('div');scene.className='scene-lights';scene.setAttribute('aria-hidden','true');
   scene.append(pendant('scene-pendant scene-pendant--one'),pendant('scene-pendant scene-pendant--two'));
   document.querySelector('#evening').append(scene);
-  document.querySelector('.route-illustration').append(pendant('frame-pendant'));
-  document.querySelector('.catalog-heading').append(pendant('art-pendant'));
-  function mountCategoryLights() {
-    document.querySelectorAll('.catalog-group-title').forEach(title => {
-      if (!title.querySelector('.category-pendant')) title.append(pendant('category-pendant'));
-    });
   }
-  new MutationObserver(mountCategoryLights).observe(document.querySelector('#catalog-results'),{childList:true});
-  mountCategoryLights();
   // Align the two different stems across adjoining green wall sections.
   let frame=0;
   function align(){frame=0;walls.forEach(section=>{if(section.getClientRects().length)section.style.setProperty('--vine-offset',-(section.getBoundingClientRect().top+scrollY)+'px');});}
@@ -55,3 +48,33 @@
     document.documentElement.classList.toggle('page-idle', document.hidden);
   });
 })();
+
+// A single curved cord and small warm bulbs, following the host's edge.
+function garland(host, kind, count) {
+  const cord = document.createElement('span');
+  cord.className = 'fairy ' + kind;
+  cord.ariaHidden = 'true';
+  for (let i = 0; i < count; i++) {
+    const bulb = document.createElement('i');
+    bulb.style.setProperty('--pos', ((i + .5) / count * 100) + '%');
+    const t = (i + .5) / count * 2 - 1;
+    bulb.style.setProperty('--drop', (100 * Math.sqrt(1 - t * t)) + '%');
+    cord.append(bulb);
+  }
+  host.append(cord);
+}
+const winter = [11, 0].includes(new Date().getMonth());
+if (winter) {
+  document.querySelectorAll('.header,.catalog-heading').forEach(host => {
+    garland(host, 'drape', 30);
+  });
+  document.querySelectorAll('.brand-badge').forEach(host => garland(host, 'rim', 16));
+  document.querySelectorAll('.floating-nav').forEach(host => garland(host, 'rim', 32));
+  garland(document.querySelector('.invitation'), 'drape', 18);
+  if ('IntersectionObserver' in window) {
+    const lights = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
+      target.style.setProperty('--motion-state', isIntersecting ? 'running' : 'paused');
+    }));
+    document.querySelectorAll('.fairy').forEach(cord => lights.observe(cord));
+  }
+}

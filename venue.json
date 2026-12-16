@@ -1,0 +1,27 @@
+{
+  "phone": "",
+  "message": "",
+  "photos": [
+    {
+      "title": "Роспись в зале чайханы",
+      "src": "assets/venue/interior-1.webp",
+      "preview": "assets/venue/interior-1-small.webp"
+    },
+    {
+      "title": "Люстра из виноградной лозы",
+      "src": "assets/venue/interior-9.webp",
+      "preview": "assets/venue/interior-9-small.webp"
+    },
+    {
+      "title": "Виноградная ветвь над аркой",
+      "src": "assets/venue/interior-6.webp",
+      "preview": "assets/venue/interior-6-small.webp"
+    },
+    {
+      "title": "Тёплый свет над столиками",
+      "src": "assets/venue/interior-2.webp",
+      "preview": "assets/venue/interior-2-small.webp"
+    }
+  ],
+  "pages": []
+}

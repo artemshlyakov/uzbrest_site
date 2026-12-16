@@ -1,56 +1,112 @@
 #!/usr/bin/env python3
-"""Browser regression checks. Usage: python3 scripts/check-site.py [site-root-URL]"""
-import json,sys
-from urllib.request import urlopen
+"""Exercise either the staging preview or the published photo menu."""
+import json
+import sys
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
-BASE=(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:4190/uzbrest_site/').rstrip('/')+'/'
-with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
- for w in [320,390,768,1440]:
-  c=b.new_context(viewport={'width':w,'height':844},ignore_https_errors=True,reduced_motion='reduce')
-  c.add_init_script("localStorage.setItem('basilik-cookie-notice','accepted')")
-  page=c.new_page();errors=[];failed=[]
-  page.on('pageerror',lambda e: errors.append(str(e)))
-  page.on('response',lambda r:failed.append((r.status,r.url)) if r.status>=400 else None)
-  page.goto(BASE,wait_until='networkidle');page.evaluate('document.fonts.ready')
-  assert page.locator('meta[name=robots]').get_attribute('content').startswith('index,follow')
-  assert page.locator('.brand-round,.footer-round').count()==0
-  page.locator('[data-open-menu]').first.click();page.wait_for_load_state('networkidle')
-  assert page.url.rstrip('/').endswith('/menu')
-  assert page.locator('.catalog-dish').count()==63
-  assert page.locator('.catalog-dish-photo svg image').count()==0
-  assert page.locator('.catalog-dish img[loading=lazy]').count()==63
-  page.locator('#menu-search').fill('шаурма');page.wait_for_timeout(200)
-  assert page.locator('.catalog-dish').count()>0
-  page.locator('#menu-search').fill('неттакогоблюда');page.wait_for_timeout(200);assert page.locator('#catalog-empty').is_visible()
-  page.locator('#reset-menu-search').click();assert page.locator('.catalog-dish').count()==63
-  page.locator('.catalog-dish-photo').first.click();assert page.locator('#dish-dialog').is_visible();page.keyboard.press('Escape')
-  page.locator('[data-menu-kind=bar]').click();assert page.locator('.bar-menu-row').count()==11
-  page.locator('[data-full-mode=drawings]').click();assert page.locator('#catalog-art-view .atlas-page').count()==16
-  page.locator('#catalog-art-view .atlas-page').first.click();assert page.locator('#gallery-dialog').is_visible();page.keyboard.press('Escape')
-  page.locator('.catalog-bottom [data-booking]').click();assert page.locator('#booking-dialog').is_visible();page.keyboard.press('Escape')
-  page.locator('[data-menu-back]:visible').first.click();assert page.locator('#landing-site').is_visible()
-  assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
-  if w<=620:
-   page.locator('.nav-toggle').click();page.wait_for_timeout(350);assert page.locator('#mobile-nav').is_visible()
-   page.keyboard.press('Escape');page.wait_for_timeout(350);assert page.locator('#mobile-nav').is_hidden()
-  # Reload the real menu URL: server-rendered route and relative assets must work.
-  page.goto(BASE+'menu/',wait_until='networkidle');assert page.locator('.catalog-dish').count()==63
-  assert page.locator('#full-menu-page').is_visible();assert page.locator('#landing-site').is_hidden()
-  page.reload(wait_until='networkidle');assert page.locator('.catalog-dish').count()==63
-  assert not errors,errors
-  assert not failed,failed
-  print(w,'OK: routes, search, dishes, drinks, 16 drawings, dialogs, mobile navigation, resources',flush=True)
-  c.close()
- # Search engines and visitors without JS receive readable dishes and prices.
- c=b.new_context(java_script_enabled=False,ignore_https_errors=True)
- page=c.new_page();page.goto(BASE+'menu/')
- assert page.locator('.catalog-dish').count()==63
- assert page.locator('#catalog-results').is_visible()
- assert page.locator('noscript .bar-menu-row').count()==11
- assert page.locator('link[rel=canonical]').get_attribute('href').endswith('/menu/')
- schema=json.loads(page.locator('script[type="application/ld+json"]').text_content())
- assert any(n['@type']=='Menu' for n in schema['@graph'])
- assert all(i['name'] for n in schema['@graph'] if n['@type']=='Menu' for s in n['hasMenuSection'] for i in s['hasMenuItem'])
- print('No-JS menu, canonical and Restaurant/Menu JSON-LD OK',flush=True)
- b.close()
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/').rstrip('/') + '/'
+widths = [int(w) for w in sys.argv[2:]] or [320, 390, 620, 768, 1024, 1440]
+
+
+def check_layout(page):
+    page.evaluate('document.fonts.ready')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), page.url
+    assert page.locator('h1').count() == 1
+    assert page.evaluate('''() => {
+        const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
+        return new Set(ids).size === ids.length;
+    }''')
+    assert not page.locator('form, input, .catalog-dish, [data-full-mode]').count()
+    assert '₽' not in page.locator('body').inner_text()
+
+
+def viewer(page, count):
+    page.locator('#gallery-dialog').wait_for()
+    img = page.locator('#gallery-image')
+    for _ in range(count):
+        img.evaluate('image => image.decode()')
+        if count > 1:
+            page.keyboard.press('ArrowRight')
+    page.locator('.viewer-zoom').click()
+    assert page.locator('.viewport.zoomed').is_visible()
+    page.keyboard.press('Escape')
+    page.locator('#gallery-dialog').wait_for(state='hidden')
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    for width in widths:
+        page = browser.new_page(viewport={'width': width, 'height': 844},
+                                ignore_https_errors=True, reduced_motion='reduce')
+        page.set_default_timeout(9000)
+        errors, third_party = [], []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.on('response', lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
+        page.on('request', lambda r: third_party.append(r.url)
+                if urlparse(r.url).netloc not in ('', urlparse(BASE).netloc) else None)
+        page.route('https://yandex.ru/map-widget/**', lambda route: route.fulfill(body='map',content_type='text/html'))
+        page.goto(BASE)
+        check_layout(page)
+        assert page.locator('#cookie-notice').is_visible()
+        assert not third_party and not page.locator('iframe').count()
+        page.locator('#cookie-notice [data-consent=no]').click()
+        page.reload()
+        assert page.locator('#cookie-notice').is_hidden()
+        page.locator('.map-gate button').click()
+        assert not third_party, third_party
+        page.locator('#privacy [data-consent=yes]').click()
+        page.frame_locator('iframe').get_by_text('map').wait_for()
+        assert len(third_party) == 1 and third_party[0].startswith('https://yandex.ru/map-widget/')
+        page.reload()
+        assert page.locator('iframe').count() == 1
+        page.locator('footer [data-settings]').click()
+        page.locator('#privacy [data-consent=no]').click()
+        assert not page.locator('iframe').count()
+        page.locator('.album-bar [data-move="1"]').click()
+        photos = json.loads(page.locator('#photos').text_content())
+        assert page.locator('.album-cover').get_attribute('href') == photos[1 % len(photos)]['src']
+        page.locator('.album-cover').click()
+        viewer(page, len(photos))
+        page.locator('.courtyard-photo').click()
+        viewer(page, 1)
+        if width <= 620:
+            page.locator('.nav-toggle').click()
+            page.locator('.mobile-nav.is-open').wait_for()
+            page.keyboard.press('Escape')
+            page.locator('.mobile-nav').wait_for(state='hidden')
+        page.locator('[data-booking]:visible').first.click()
+        page.locator('#booking-dialog').wait_for()
+        page.keyboard.press('Escape')
+        page.locator('.menu-portal').click()
+        page.wait_for_url(BASE+'menu/')
+        check_layout(page)
+        pages = json.loads(page.locator('#menu-pages').text_content())
+        if pages:
+            assert page.locator('[data-sheet]').count() == len(pages)
+            page.locator('[data-sheet]').first.click()
+            viewer(page, len(pages))
+        else:
+            assert page.locator('.special').count() == 4
+        page.locator('[data-booking]:visible').first.click()
+        page.locator('#booking-dialog a[href="./#map"]').click()
+        page.wait_for_url(BASE+'#map')
+        assert page.locator('.map-gate').is_visible()
+        page.locator('footer a[href="privacy/"]').click()
+        page.wait_for_url(BASE+'privacy/')
+        check_layout(page)
+        assert not errors, errors
+        print(width, 'OK: consent, gallery, booking, menu, privacy', flush=True)
+        page.close()
+
+    page = browser.new_page(java_script_enabled=False, ignore_https_errors=True)
+    for path in ['', 'menu/']:
+        page.goto(BASE+path)
+        assert page.locator('link[rel=canonical]').get_attribute('href').endswith('/'+path)
+        graph = json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
+        assert {'Restaurant', 'WebSite', 'WebPage', 'Menu' if path else 'ImageGallery'} <= {n['@type'] for n in graph}
+        assert 'price' not in json.dumps(graph)
+        assert page.locator('.sheets').is_visible()
+        assert not page.locator('iframe').count()
+    print('No-JS pages and structured data OK')
+    browser.close()
