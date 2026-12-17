@@ -62,14 +62,25 @@ def payload(name, values):
 
 section('opening',f'''<p class="hero-description"><span>Мы открылись <time datetime="12-21">21 декабря</time></span>
 <span>Владимир, {e(venue['street'])} <i aria-hidden="true">·</i> {hours}</span></p>''')
-section('location',f'''<address><p>Чайхана «Базилик»<br/>{e(address)}</p><span>Часы работы · {hours}</span></address>''')
 section('city',f'''<p>{e(address)}</p><p>Часы работы · {hours}</p>
 <a target="_blank" rel="noopener noreferrer" href="{maps}">Открыть в Яндекс Картах</a>''')
 phone_icon='<svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>'
+pin_icon='<svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
+visit_phone=''
 contacts=[]
 if venue['phone']:
  number=re.sub(r'[^+0-9]','',venue['phone'])
  contacts.append(f'<a class="ink-button red-button" href="tel:{number}" title="{e(venue["phone"])}">{phone_icon}Позвонить</a>')
+ visit_phone=f'''<div class="visit-phone">
+ <p>Телефон для заказов<a href="tel:{number}">{e(venue['phone'])}</a></p>
+ <a class="ink-button red-button" href="tel:{number}">{phone_icon}Позвонить</a>
+</div>'''
+section('location',f'''<address>
+ <p>Чайхана «Базилик»</p>
+ <a class="visit-address" href="{maps}" target="_blank" rel="noopener noreferrer">{pin_icon}{e(address)}</a>
+ <span>Часы работы · {hours}</span>
+</address>
+{visit_phone}''')
 if venue['message']:
  assert venue['message'].startswith('https://')
  contacts.append(f'<a class="pill" href="{e(venue["message"])}" target="_blank" rel="noopener noreferrer">Написать</a>')
@@ -77,7 +88,7 @@ section('contacts',f'''<p class="booking-details">{e(address)}<br/>Часы ра
 <div class="booking-actions">
  {''.join(contacts)}
  <a class="ink-button red-button" data-open-menu href="menu/"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-notebook-text"/></svg>Посмотреть меню</a>
- <a class="ink-button red-button" href="{maps}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Мы на карте</a>
+ <a class="ink-button red-button" href="{maps}" target="_blank" rel="noopener noreferrer">{pin_icon}Мы на карте</a>
 </div>''')
 
 # Keep the reader and the accessible list tied to the same printed pages.
