@@ -69,7 +69,7 @@ order = ''
 if venue.get('menuPhone') or venue['phone']:
  phone = venue.get('menuPhone') or venue['phone']
  dial = re.sub(r'[^+0-9]', '', phone)
- order = f'''<a href="tel:{dial}" class="ink-button red-button book-call"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>Позвонить и заказать</a>'''
+ order = f'''<a href="tel:{dial}" title="{e(phone)}" class="ink-button red-button book-call"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>Позвонить и заказать</a>'''
 options = ''.join(f'<option value="{i}">{i}. {e(item["title"])}</option>' for i,item in enumerate(pages,1))
 section('book',f'''<dialog id="reader" aria-label="Книга меню чайханы Базилик">
  <div class="book-tools">

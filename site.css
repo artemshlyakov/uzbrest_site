@@ -1095,3 +1095,7 @@ body{touch-action:pan-x pan-y}
  #reader output{font-size:14px;min-width:64px}
  #reader .book-call{font-size:12px}
 }
+@media(max-height:350px) and (orientation:landscape){
+ #reader[open],#reader :is(.book-tools,.reader-controls,.book-actions){row-gap:6px}
+ #reader .book-actions{padding-top:0;border-top:0}
+}
