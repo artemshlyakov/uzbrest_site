@@ -60,6 +60,8 @@ def section(name, html):
 def payload(name, values):
  return '<script type="application/json" id="'+name+'">'+json.dumps(values,ensure_ascii=False).replace('</','<\\/')+'</script>'
 
+section('opening',f'''<p class="hero-description"><span>Мы открылись <time datetime="12-21">21 декабря</time></span>
+<span>Владимир, {e(venue['street'])} <i aria-hidden="true">·</i> {hours}</span></p>''')
 section('location',f'''<address><p>Чайхана «Базилик»<br/>{e(address)}</p><span>Часы работы · {hours}</span></address>''')
 section('city',f'''<p>{e(address)}</p><p>Часы работы · {hours}</p>
 <a target="_blank" rel="noopener noreferrer" href="{maps}">Открыть в Яндекс Картах</a>''')
