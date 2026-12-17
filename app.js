@@ -91,10 +91,11 @@ function applyChoice(value) {
     frame?.remove();
   } else if (!frame) {
     const map = document.createElement('iframe');
-    map.title = 'Яндекс Карты — Владимир';
+    const address = document.querySelector('.city-copy p').textContent;
+    map.title = 'Яндекс Карты — ' + address;
     map.loading = 'lazy';
     map.referrerPolicy = 'no-referrer';
-    map.src = 'https://yandex.ru/map-widget/v1/?ll=40.406635%2C56.129057&z=13&lang=ru_RU';
+    map.src = 'https://yandex.ru/map-widget/v1/?z=17&lang=ru_RU&text=' + encodeURIComponent(address);
     gate.after(map);
   }
 }

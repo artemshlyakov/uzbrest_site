@@ -2,7 +2,7 @@
 """Exercise either the staging preview or the published photo menu."""
 import json
 import sys
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/').rstrip('/') + '/'
@@ -68,6 +68,7 @@ with sync_playwright() as pw:
         page.locator('#privacy [data-consent=yes]').click()
         page.frame_locator('iframe').get_by_text('map').wait_for()
         assert len(third_party) == 1 and third_party[0].startswith('https://yandex.ru/map-widget/')
+        assert parse_qs(urlparse(third_party[0]).query)["text"] == ["г. Владимир, Вокзальная улица, 6"]
         page.reload()
         assert page.locator('iframe').count() == 1
         page.locator('footer [data-settings]').click()
@@ -91,7 +92,12 @@ with sync_playwright() as pw:
             page.keyboard.press('Escape')
             page.locator('.mobile-nav').wait_for(state='hidden')
         page.locator('[data-booking]:visible').first.click()
-        page.locator('#booking-dialog').wait_for()
+        booking = page.locator('#booking-dialog')
+        booking.wait_for()
+        assert booking.locator('a[href^="tel:"]').get_attribute('href') == 'tel:+79186457799'
+        booking.locator('[data-open-menu]').click()
+        page.locator('#reader').wait_for()
+        assert not booking.is_visible()
         page.keyboard.press('Escape')
         book = page.locator('#reader')
         # The reduced-motion reader must work without the animation library.
@@ -129,7 +135,7 @@ with sync_playwright() as pw:
         page.locator('[data-booking]:visible').first.click()
         link = page.locator('#booking-dialog a[href^="https://yandex.ru/maps/"]')
         assert link.get_attribute('target') == '_blank'
-        assert link.get_attribute('href').endswith('/192/vladimir/')
+        assert parse_qs(urlparse(link.get_attribute('href')).query)['text'] == ['г. Владимир, Вокзальная улица, 6']
         page.keyboard.press('Escape')
         page.locator('.catalog-bottom a[href="privacy/"]').click()
         page.wait_for_url(BASE+'privacy/')

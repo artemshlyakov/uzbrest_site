@@ -3,6 +3,7 @@
 SITE_URL may override the production root when moving to the restaurant domain.
 """
 from pathlib import Path
+from urllib.parse import quote
 from html import escape as e
 import json,os,re,hashlib
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,6 +16,10 @@ DESC='Узбекская кухня во Владимире. Посмотрит�
 MENU_TITLE='Меню Чайханы Базилик — узбекская кухня во Владимире'
 MENU_DESC='Меню ресторана «Чайхана Базилик» во Владимире. Плов, манты, лагман, самса, шашлык на мангале, узбекские супы, десерты и чай.'
 restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
+restaurant['address']['streetAddress']=venue['street']
+address='г. Владимир, '+venue['street']
+hours=e(venue['hours'])
+maps='https://yandex.ru/maps/192/vladimir/?text='+quote(address)
 restaurant['image']=[URL+photo['src'] for photo in photos]
 if venue['phone']:
  restaurant['telephone']=venue['phone']
@@ -55,21 +60,30 @@ def section(name, html):
 def payload(name, values):
  return '<script type="application/json" id="'+name+'">'+json.dumps(values,ensure_ascii=False).replace('</','<\\/')+'</script>'
 
+section('location',f'''<address><p>Чайхана «Базилик»<br/>{e(address)}</p><span>Часы работы · {hours}</span></address>''')
+section('city',f'''<p>{e(address)}</p><p>Часы работы · {hours}</p>
+<a target="_blank" rel="noopener noreferrer" href="{maps}">Открыть в Яндекс Картах</a>''')
+phone_icon='<svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>'
 contacts=[]
 if venue['phone']:
  number=re.sub(r'[^+0-9]','',venue['phone'])
- contacts.append(f'<a class="pill" href="tel:{number}">Позвонить</a>')
+ contacts.append(f'<a class="ink-button red-button" href="tel:{number}" title="{e(venue["phone"])}">{phone_icon}Позвонить</a>')
 if venue['message']:
  assert venue['message'].startswith('https://')
  contacts.append(f'<a class="pill" href="{e(venue["message"])}" target="_blank" rel="noopener noreferrer">Написать</a>')
-section('contacts',''.join(contacts) or '<p>Бронирование откроется чуть позже.<br>Здесь появятся телефон и ссылка для связи.</p>')
+section('contacts',f'''<p class="booking-details">{e(address)}<br/>Часы работы · {hours}</p>
+<div class="booking-actions">
+ {''.join(contacts)}
+ <a class="ink-button red-button" data-open-menu href="menu/"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-notebook-text"/></svg>Посмотреть меню</a>
+ <a class="ink-button red-button" href="{maps}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Мы на карте</a>
+</div>''')
 
 # Keep the reader and the accessible list tied to the same printed pages.
 order = ''
 if venue.get('menuPhone') or venue['phone']:
  phone = venue.get('menuPhone') or venue['phone']
  dial = re.sub(r'[^+0-9]', '', phone)
- order = f'''<a href="tel:{dial}" title="{e(phone)}" class="ink-button red-button book-call"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>Позвонить и заказать</a>'''
+ order = f'''<a href="tel:{dial}" title="{e(phone)}" class="ink-button red-button book-call">{phone_icon}Позвонить и заказать</a>'''
 options = ''.join(f'<option value="{i}">{i}. {e(item["title"])}</option>' for i,item in enumerate(pages,1))
 section('book',f'''<dialog id="reader" aria-label="Книга меню чайханы Базилик">
  <div class="book-tools">
@@ -132,7 +146,7 @@ menu+='<div class="wrap sheets" id="menu">'+''.join(card(i).replace('<h3>', '<h2
 if pages and dishes:
  menu+='<details class="wrap transcript"><summary>Блюда в меню</summary>'+''.join(f'<p>{e(page["title"])} — {e(", ".join(page["dishes"]))}</p>' for page in pages if page.get('dishes'))+'</details>'
 menu+='''<div class="wrap catalog-bottom"><a class="hand-link bottom-back" href="./">‹ На главную</a><div class="legal-links"><button type="button" class="settings-link" data-settings>Настройки cookie</button><a class="settings-link" href="privacy/">Конфиденциальность</a></div><button class="ink-button red-button" data-booking>Оставить нам столик</button></div>
-<nav aria-label="Действия в меню" class="catalog-mobile-bar floating-nav"><a href="./" data-menu-back>‹ На главную</a><button data-booking>Столик для своих <svg aria-hidden="true" class="ui-icon nav-seat" viewBox="0 0 32 32"><use href="#ui-seat"/></svg></button></nav></main>'''+shared
+<nav aria-label="Действия в меню" class="catalog-mobile-bar floating-nav"><a href="./" data-menu-back>‹ На главную</a><button data-booking>Забронировать <svg aria-hidden="true" class="ui-icon nav-seat" viewBox="0 0 32 32"><use href="#ui-seat"/></svg></button></nav></main>'''+shared
 menu=menu.replace('<use href="#','<use href="menu/#')
 (ROOT/'menu').mkdir(exist_ok=True)
 (ROOT/'menu/index.html').write_text(menu)
