@@ -62,8 +62,7 @@ def payload(name, values):
 
 section('opening',f'''<p class="hero-description"><span>Мы открылись <time datetime="12-21">21 декабря</time></span>
 <span>Владимир, {e(venue['street'])} <i aria-hidden="true">·</i> {hours}</span></p>''')
-section('city',f'''<p>{e(address)}</p><p>Часы работы · {hours}</p>
-<a target="_blank" rel="noopener noreferrer" href="{maps}">Открыть в Яндекс Картах</a>''')
+section('city',f'''<p><a target="_blank" rel="noopener noreferrer" href="{maps}">{e(address)}</a></p><p>Часы работы · {hours}</p>''')
 phone_icon='<svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>'
 pin_icon='<svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
 visit_phone=''

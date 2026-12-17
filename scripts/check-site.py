@@ -63,13 +63,22 @@ with sync_playwright() as pw:
         page.locator('#cookie-notice [data-consent=no]').click()
         page.reload()
         assert page.locator('#cookie-notice').is_hidden()
+        walk = page.locator('#walk')
+        live = page.locator('[aria-controls="live-map"]')
+        assert walk.is_visible()
+        live.click()
+        assert walk.is_hidden()
         page.locator('.map-gate button').click()
         assert not third_party, third_party
         page.locator('#privacy [data-consent=yes]').click()
         page.frame_locator('iframe').get_by_text('map').wait_for()
         assert len(third_party) == 1 and third_party[0].startswith('https://yandex.ru/map-widget/')
         assert parse_qs(urlparse(third_party[0]).query)["text"] == ["г. Владимир, Вокзальная улица, 6"]
+        page.locator('[aria-controls="walk"]').click()
+        assert walk.is_visible() and not page.locator('iframe').count()
         page.reload()
+        assert walk.is_visible() and not page.locator('iframe').count()
+        live.click()
         assert page.locator('iframe').count() == 1
         page.locator('footer [data-settings]').click()
         page.locator('#privacy [data-consent=no]').click()

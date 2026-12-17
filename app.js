@@ -80,14 +80,12 @@ function readChoice() {
   } catch { /* Private browsing may disable storage. */ }
   return null;
 }
-function applyChoice(value) {
-  notice.hidden = Boolean(value);
-  document.querySelector('#choice-state').textContent = value === 'yes'
-    ? 'Необязательные cookie разрешены.' : 'Необязательные cookie отключены.';
-  if (!gate) return;
-  const frame = gate.parentElement.querySelector('iframe');
-  gate.hidden = value === 'yes';
-  if (!gate.hidden) {
+let mapConsent = false;
+function updateMap() {
+  const panel = gate.parentElement;
+  const frame = panel.querySelector('iframe');
+  gate.hidden = mapConsent;
+  if (!mapConsent || panel.hidden) {
     frame?.remove();
   } else if (!frame) {
     const map = document.createElement('iframe');
@@ -98,6 +96,13 @@ function applyChoice(value) {
     map.src = 'https://yandex.ru/map-widget/v1/?z=17&lang=ru_RU&text=' + encodeURIComponent(address);
     gate.after(map);
   }
+}
+function applyChoice(value) {
+  notice.hidden = Boolean(value);
+  document.querySelector('#choice-state').textContent = value === 'yes'
+    ? 'Необязательные cookie разрешены.' : 'Необязательные cookie отключены.';
+  mapConsent = value === 'yes';
+  if (gate) updateMap();
 }
 applyChoice(readChoice());
 window.addEventListener('storage', e => {
@@ -240,4 +245,54 @@ if (album) {
     if (parseInt(count.textContent, 10) !== position(album) + 1) updateAlbum();
   });
   document.querySelectorAll('[data-move]').forEach(b => b.onclick = () => goTo(album, position(album) + Number(b.dataset.move)));
+}
+
+// The route and its moving point use the same coordinates as the painted scene.
+if (gate) {
+  const toggle = document.querySelector('.map-switch');
+  const walk = document.querySelector('#walk');
+  const picture = walk.querySelector('img');
+  const line = walk.querySelector('path');
+  const point = walk.querySelector('.traveller');
+  const length = line.getTotalLength();
+  let animation;
+  function paint(progress) {
+    const pos = line.getPointAtLength(length * progress);
+    line.style.strokeDasharray = (length * progress) + ' ' + (length + 1);
+    point.setAttribute('cx', pos.x);
+    point.setAttribute('cy', pos.y);
+  }
+  function trace() {
+    cancelAnimationFrame(animation);
+    if (reducedMotion.matches || walk.hidden) return paint(1);
+    const start = performance.now();
+    function draw(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / 3200));
+      paint(t * t * (3 - 2 * t));
+      if (t < 1) animation = requestAnimationFrame(draw);
+    }
+    draw(start);
+  }
+  if ('IntersectionObserver' in window) {
+    if (!reducedMotion.matches) paint(0);
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.intersectionRatio >= .4)) return;
+      observer.disconnect();
+      if (picture.complete) trace();
+      else picture.addEventListener('load', trace, {once:true});
+    }, {threshold:.4});
+    observer.observe(walk);
+  }
+  reducedMotion.addEventListener('change', trace);
+  toggle.hidden = false;
+  const buttons = toggle.querySelectorAll('button');
+  buttons.forEach(button => button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    buttons.forEach(item => {
+      item.setAttribute('aria-pressed', String(item === button));
+      document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button;
+    });
+    updateMap();
+    trace();
+  });
 }
