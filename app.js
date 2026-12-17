@@ -222,6 +222,11 @@ function viewerLink(link, list, index) {
   };
 }
 document.querySelectorAll('#full-menu-page [data-sheet]').forEach(link => viewerLink(link, pages, Number(link.dataset.sheet)));
+const kitchen = document.querySelector('.kitchen-photo');
+if (kitchen) {
+  const photo = photos.find(item => item.src === kitchen.getAttribute('href'));
+  if (photo) viewerLink(kitchen, [photo], 0);
+}
 if (album) {
   const count = document.querySelector('.album-bar output');
   album.querySelectorAll('a').forEach((link, index) => viewerLink(link, photos, index));
