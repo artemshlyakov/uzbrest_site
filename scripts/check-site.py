@@ -93,11 +93,34 @@ with sync_playwright() as pw:
         page.locator('[data-booking]:visible').first.click()
         page.locator('#booking-dialog').wait_for()
         page.keyboard.press('Escape')
+        book = page.locator('#reader')
+        # The reduced-motion reader must work without the animation library.
+        featured = page.locator('.highlights [data-sheet]').last
+        if featured.count():
+            index = int(featured.get_attribute('data-sheet')) + 1
+            featured.click()
+            assert book.is_visible() and page.locator('#gallery-dialog').is_hidden()
+            assert book.locator('select').input_value() == str(index)
+            book.locator('.enlarge').click()
+            assert book.locator('.magnified img').is_visible()
+            book.locator('.home-book').click()
+            assert book.locator('.cloth').is_visible()
+            page.keyboard.press('Escape')
+            book.wait_for(state='hidden')
         page.locator('.menu-portal').click()
+        if featured.count():
+            book.locator('.list-link').click()
         page.wait_for_url(BASE+'menu/')
         check_layout(page)
         pages = json.loads(page.locator('#menu-pages').text_content())
         if pages:
+            page.locator('.catalog-book button').click()
+            book.locator('select').select_option(str(len(pages)))
+            assert book.locator('[data-turn="1"]').is_disabled()
+            page.keyboard.press('ArrowLeft')
+            assert book.locator('select').input_value() == str(len(pages)-1)
+            book.locator('.list-link').click()
+            assert not book.is_visible()
             assert page.locator('[data-sheet]').count() == len(pages)
             page.locator('[data-sheet]').first.click()
             viewer(page, len(pages))
@@ -113,6 +136,30 @@ with sync_playwright() as pw:
         check_layout(page)
         assert not errors, errors
         print(width, 'OK: consent, gallery, booking, menu, privacy', flush=True)
+        page.close()
+
+    # Test the actual page-turn engine separately from the reduced-motion fallback.
+    for width in (390, 1440):
+        page = browser.new_page(viewport={'width': width, 'height': 820}, ignore_https_errors=True)
+        page.set_default_timeout(12000)
+        page.goto(BASE)
+        page.locator('#cookie-notice [data-consent=no]').click()
+        if page.locator('.highlights [data-sheet]').count():
+            book = page.locator('#reader')
+            page.locator('.menu-portal').click()
+            book.locator('.volume .cloth').first.wait_for()
+            book.locator('[data-turn="1"]').click()
+            expected = '1–2' if width == 1440 else '1'
+            page.wait_for_function("n => document.querySelector('#reader output').value.startsWith(n + ' / ')", arg=expected)
+            pages = json.loads(page.locator('#menu-pages').text_content())
+            assert len(pages) >= 2
+            book.locator('select').select_option('2')
+            book.locator('.enlarge').click()
+            assert book.locator('.magnified img').get_attribute('alt') == pages[1]['title']
+            book.locator('[data-close]').click()
+            book.wait_for(state='hidden')
+            book.locator('.volume').wait_for(state='detached')
+            print(width, 'OK: animated book, contents, zoom, cleanup', flush=True)
         page.close()
 
     page = browser.new_page(java_script_enabled=False, ignore_https_errors=True)

@@ -34,7 +34,7 @@ def metadata(menu=False):
  if menu:graph.extend([menu_schema(),{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Чайхана Базилик','item':URL},{'@type':'ListItem','position':2,'name':'Меню','item':URL+'menu/'}]}])
  tags=[f'<link rel="canonical" href="{url}"/>',f'<meta property="og:type" content="website"/>',f'<meta property="og:locale" content="ru_RU"/>',f'<meta property="og:site_name" content="Чайхана Базилик"/>',f'<meta property="og:title" content="{e(title)}"/>',f'<meta property="og:description" content="{e(desc)}"/>',f'<meta property="og:url" content="{url}"/>',f'<meta property="og:image" content="{URL}{cover}"/>','<meta property="og:image:alt" content="Интерьер чайханы «Базилик» во Владимире"/>','<meta name="twitter:card" content="summary_large_image"/>',f'<meta name="twitter:title" content="{e(title)}"/>',f'<meta name="twitter:description" content="{e(desc)}"/>',f'<meta name="twitter:image" content="{URL}{cover}"/>','<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>']
  return '<!-- SEO:begin -->\n'+'\n'.join(tags)+'\n<!-- SEO:end -->'
-styles=['styles.css','redesign.css','polish.css','basilik.css','interior.css','interior-chandelier.css','brand.css','venue.css']
+styles=['styles.css','redesign.css','polish.css','basilik.css','interior.css','interior-chandelier.css','brand.css','venue.css','reader.css']
 bundle='\n'.join('/* '+name+' */\n'+(ROOT/name).read_text() for name in styles)
 (ROOT/'site.css').write_text(bundle)
 version=hashlib.sha256(bundle.encode()).hexdigest()[:10]
@@ -63,6 +63,35 @@ if venue['message']:
  assert venue['message'].startswith('https://')
  contacts.append(f'<a class="pill" href="{e(venue["message"])}" target="_blank" rel="noopener noreferrer">Написать</a>')
 section('contacts',''.join(contacts) or '<p>Бронирование откроется чуть позже.<br>Здесь появятся телефон и ссылка для связи.</p>')
+
+# Keep the reader and the accessible list tied to the same printed pages.
+order = ''
+if venue.get('menuPhone') or venue['phone']:
+ phone = venue.get('menuPhone') or venue['phone']
+ dial = re.sub(r'[^+0-9]', '', phone)
+ order = f'''<a href="tel:{dial}" class="ink-button red-button book-call"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M4 3l4-1 3 6-3 2c1 3 3 5 6 6l2-3 6 3-1 4c-2 5-11-1-14-4S-1 5 4 3Z"/></svg>Позвонить и заказать</a>'''
+options = ''.join(f'<option value="{i}">{i}. {e(item["title"])}</option>' for i,item in enumerate(pages,1))
+section('book',f'''<dialog id="reader" aria-label="Книга меню чайханы Базилик">
+ <div class="book-tools">
+  <button type="button" class="home-book ink-button">Обложка</button>
+  <div class="book-index">
+   <span aria-hidden="true" class="book-label">Оглавление</span>
+   <select aria-label="Перейти к разделу меню"><option value="0">Оглавление</option>{options}</select>
+  </div>
+  <button type="button" class="ink-button book-close" data-close aria-label="Закрыть меню">×</button>
+ </div>
+ <div class="desk">
+  <div class="binding"></div>
+  <div class="magnified" hidden></div>
+ </div>
+ <div class="reader-controls">
+  <button type="button" class="ink-button" data-turn="-1" aria-label="Предыдущая страница">‹</button>
+  <output aria-live="polite">Обложка</output>
+  <button type="button" class="ink-button" data-turn="1" aria-label="Следующая страница">›</button>
+  <button type="button" class="ink-button enlarge" aria-label="Увеличить страницу">Увеличить</button>
+ </div>
+ <div class="book-actions">{order}<a class="list-link ink-button" href="menu/"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-notebook-text"/></svg>Меню списком</a></div>
+</dialog>''' if pages else '')
 
 photo_links=''.join(
  f'<a class="album-cover" href="{e(item["src"])}"><img width="{item.get("width",900)}" height="{item.get("height",675)}" src="{e(item["preview"])}" alt="{e(item["title"])}" loading="lazy" decoding="async"/></a>'
@@ -95,6 +124,8 @@ head=home[:home.index('<div id="landing-site">')]
 menu=head.replace('<base href="./"/>','<base href="../"/>').replace(TITLE,MENU_TITLE).replace(DESC,MENU_DESC)
 menu=menu.replace('</head>',metadata(True)+'\n</head>').replace('href="#main"','href="menu/#main"')
 menu+='<main class="full-menu-page paper-section" id="full-menu-page"><div class="wrap catalog-heading" id="main"><div><a class="hand-note" href="./">‹ На главную</a><h1>Меню <em>чайханы</em></h1></div><p class="hand-note">Щедро. С теплом. На всех.</p></div>'
+if pages:
+ menu+='''<div class="wrap catalog-book"><button type="button" hidden class="ink-button red-button" data-open-menu><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Открыть книгу меню</button>'''+order+'</div>'
 if not pages:
  menu+='<p class="wrap early">Обновляем меню. А пока — четыре любимых блюда.</p>'
 menu+='<div class="wrap sheets" id="menu">'+''.join(card(i).replace('<h3>', '<h2>').replace('</h3>', '</h2>') for i in range(len(pages) or 4))+'</div>'
