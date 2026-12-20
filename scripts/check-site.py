@@ -50,7 +50,8 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport={'width': width, 'height': 844},
                                 ignore_https_errors=True, reduced_motion='reduce')
         page.set_default_timeout(9000)
-        errors, third_party = [], []
+        errors, third_party, video_requests = [], [], []
+        page.on("request", lambda r: video_requests.append(r.url) if r.url.endswith(".mp4") else None)
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('response', lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
         page.on('request', lambda r: third_party.append(r.url)
@@ -93,6 +94,16 @@ with sync_playwright() as pw:
         page.get_by_text(f'2 / {len(photos)}',exact=True).wait_for()
         page.locator('.album-cover').nth(1).click()
         viewer(page, len(photos), 1)
+        assert not video_requests
+        clips = page.locator('.clip')
+        assert clips.count() == 3
+        for clip in clips.all():
+            clip.click()
+            page.wait_for_function('document.querySelector("#film video").currentTime > 0')
+            page.locator('#film [data-close]').click()
+            page.wait_for_function('!document.querySelector("#film video").hasAttribute("src")')
+        page.locator('.kitchen-photo').click()
+        viewer(page, 1)
         page.locator('.courtyard-photo').click()
         viewer(page, 1)
         if width <= 620:

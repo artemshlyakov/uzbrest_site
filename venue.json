@@ -1,6 +1,6 @@
 {
   "street": "Вокзальная улица, 6",
-  "hours": "10:00–22:00",
+  "hours": "07:00–22:00",
   "phone": "+7 (918) 645-77-99",
   "message": "",
   "photos": [
@@ -10,93 +10,100 @@
       "preview": "assets/venue/interior-1-small.webp"
     },
     {
-      "title": "Общий вид зала с оранжевыми светильниками",
-      "src": "assets/venue/photos-e06dbb9bfd3a7b.webp",
-      "preview": "assets/venue/photos-e06dbb9bfd3a7b-small.webp",
+      "title": "Зал с новогодней ёлкой и накрытыми столами",
+      "src": "assets/venue/winter-tree.webp",
+      "preview": "assets/venue/winter-tree-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Зал с росписью и расписными тарелками",
-      "src": "assets/venue/photos-44060d0efe26ea.webp",
-      "preview": "assets/venue/photos-44060d0efe26ea-small.webp",
+      "title": "Новогодняя ёлка и украшенная стойка чайханы",
+      "src": "assets/venue/winter-counter.webp",
+      "preview": "assets/venue/winter-counter-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Мягкие диваны в зале чайханы",
-      "src": "assets/venue/photos-9d7e1e066f0b32.webp",
-      "preview": "assets/venue/photos-9d7e1e066f0b32-small.webp",
+      "title": "Роспись с минаретами в обеденном зале",
+      "src": "assets/venue/winter-mural.webp",
+      "preview": "assets/venue/winter-mural-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Роспись старого города в свете фонарей",
-      "src": "assets/venue/photos-9fff9b915aba54.webp",
-      "preview": "assets/venue/photos-9fff9b915aba54-small.webp",
-      "width": 1440,
-      "height": 1920
-    },
-    {
-      "title": "Узбекские тарелки на стене",
-      "src": "assets/venue/photos-eb407fb501afcd.webp",
-      "preview": "assets/venue/photos-eb407fb501afcd-small.webp",
+      "title": "Столики у раздачи и открытой кухни",
+      "src": "assets/venue/winter-serving.webp",
+      "preview": "assets/venue/winter-serving-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Стойка с деревянными полками и люстра из ветви",
-      "src": "assets/venue/photos-9cff0fd9e8ab41.webp",
-      "preview": "assets/venue/photos-9cff0fd9e8ab41-small.webp",
+      "title": "Повара за стойкой открытой кухни «Базилика»",
+      "src": "assets/venue/winter-chefs.webp",
+      "preview": "assets/venue/winter-chefs-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Подвесные лампы на виноградной лозе",
-      "src": "assets/venue/photos-ffb827d8f353d4.webp",
-      "preview": "assets/venue/photos-ffb827d8f353d4-small.webp",
+      "title": "Лепёшки на стенках тандыра",
+      "src": "assets/venue/winter-tandoor.webp",
+      "preview": "assets/venue/winter-tandoor-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Угловой столик у окна",
-      "src": "assets/venue/photos-1d1552bd085d1e.webp",
-      "preview": "assets/venue/photos-1d1552bd085d1e-small.webp",
+      "title": "Горячие узбекские лепёшки из тандыра",
+      "src": "assets/venue/winter-bread.webp",
+      "preview": "assets/venue/winter-bread-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Сервировка у стены со стихами Омара Хайяма",
-      "src": "assets/venue/photos-42f60044d08370.webp",
-      "preview": "assets/venue/photos-42f60044d08370-small.webp",
-      "width": 1440,
-      "height": 1920
-    },
-    {
-      "title": "Столики у росписи с горным пейзажем",
-      "src": "assets/venue/photos-e2c39b76326ed7.webp",
-      "preview": "assets/venue/photos-e2c39b76326ed7-small.webp",
+      "title": "Овощи в казане на открытой кухне",
+      "src": "assets/venue/winter-kazan.webp",
+      "preview": "assets/venue/winter-kazan-small.webp",
       "width": 1920,
       "height": 1440
     },
     {
-      "title": "Стол у золотистых штор",
-      "src": "assets/venue/photos-3a0e8e6326dcf5.webp",
-      "preview": "assets/venue/photos-3a0e8e6326dcf5-small.webp",
-      "width": 1440,
-      "height": 1920
+      "title": "Столик у росписи с горным пейзажем",
+      "src": "assets/venue/winter-mountains.webp",
+      "preview": "assets/venue/winter-mountains-small.webp",
+      "width": 1920,
+      "height": 1440
     },
     {
-      "title": "Полка с травами и оранжевый абажур",
-      "src": "assets/venue/photos-ccd077a2802dfa.webp",
-      "preview": "assets/venue/photos-ccd077a2802dfa-small.webp",
-      "width": 1440,
-      "height": 1920
+      "title": "Уютные столики у окна",
+      "src": "assets/venue/winter-booths.webp",
+      "preview": "assets/venue/winter-booths-small.webp",
+      "width": 1920,
+      "height": 1440
     },
     {
-      "title": "Открытая кухня с тандыром",
-      "src": "assets/venue/photos-d0cd574bcf1b46.webp",
-      "preview": "assets/venue/photos-d0cd574bcf1b46-small.webp",
+      "title": "Светильники и гирлянды над стойкой",
+      "src": "assets/venue/winter-chandelier.webp",
+      "preview": "assets/venue/winter-chandelier-small.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "title": "Холодные напитки в зале",
+      "src": "assets/venue/winter-drinks.webp",
+      "preview": "assets/venue/winter-drinks-small.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "title": "Узбекская керамика и роспись с видом на горы",
+      "src": "assets/venue/winter-dishes.webp",
+      "preview": "assets/venue/winter-dishes-small.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "title": "Праздничное оформление стойки чайханы",
+      "src": "assets/venue/winter-reception.webp",
+      "preview": "assets/venue/winter-reception-small.webp",
       "width": 1920,
       "height": 1440
     },
@@ -270,6 +277,32 @@
         "Малиновый чай"
       ],
       "thumb": "assets/venue/pages-f168391f78dd72-thumb.webp"
+    }
+  ],
+  "videos": [
+    {
+      "title": "Лепёшки в тандыре",
+      "description": "Повар прикрепляет тесто к горячей стенке тандыра в открытой кухне чайханы «Базилик».",
+      "src": "assets/venue/kitchen-tandoor.mp4",
+      "poster": "assets/venue/kitchen-tandoor.webp",
+      "duration": 28,
+      "uploadDate": "2026-12-20"
+    },
+    {
+      "title": "Овощи в казане",
+      "description": "На кухне чайханы во Владимире перемешивают овощи в казане.",
+      "src": "assets/venue/kitchen-vegetables.mp4",
+      "poster": "assets/venue/kitchen-vegetables.webp",
+      "duration": 13,
+      "uploadDate": "2026-12-20"
+    },
+    {
+      "title": "Мясо в казане",
+      "description": "Мясо томится в казане на открытой кухне «Базилика».",
+      "src": "assets/venue/kitchen-meat.mp4",
+      "poster": "assets/venue/kitchen-meat.webp",
+      "duration": 7,
+      "uploadDate": "2026-12-20"
     }
   ]
 }

@@ -296,3 +296,30 @@ if (gate) {
     trace();
   });
 }
+
+// Keep the pre-opening announcement accurate until 07:00 in Vladimir.
+const announcement = document.querySelector('.opening-verb');
+if (announcement && Date.now() < Date.parse('2026-12-22T07:00:00+03:00')) {
+  announcement.textContent = 'Открываемся';
+}
+
+// Posters are local images. No video requests until a guest chooses a clip.
+const film = document.querySelector('#film');
+if (film?.showModal) {
+  const player = film.querySelector('video');
+  document.querySelectorAll('.clip').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    film.querySelector('#film-title').textContent = link.querySelector('strong').textContent;
+    player.poster = link.querySelector('img').src;
+    player.src = link.href;
+    film.showModal();
+    syncDialogState();
+    player.play().catch(() => { /* The native play control remains available. */ });
+  }));
+  film.addEventListener('close', () => {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  });
+}
