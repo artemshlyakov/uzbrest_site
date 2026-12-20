@@ -7,7 +7,7 @@ from urllib.parse import quote
 from html import escape as e
 import json,os,re,hashlib
 ROOT=Path(__file__).resolve().parents[1]
-URL=os.environ.get('SITE_URL','https://basilik33.ru/').rstrip('/')+'/'
+URL=os.environ.get('SITE_URL','https://bazilik33.ru/').rstrip('/')+'/'
 venue=json.loads((ROOT/'venue.json').read_text())
 photos=venue['photos']
 videos=venue.get('videos',[])

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://basilik33.ru/sitemap.xml
+Sitemap: https://bazilik33.ru/sitemap.xml
