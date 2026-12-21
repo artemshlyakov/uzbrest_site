@@ -337,3 +337,6 @@ body{touch-action:pan-x pan-y}
 .transcript li{margin:6px 0}
 .transcript a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .transcript li strong{display:block}
+@media(max-width:420px){
+ .menu-heading h2{font-size:min(19vw,79px)}
+}

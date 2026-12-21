@@ -12,10 +12,10 @@ venue=json.loads((ROOT/'venue.json').read_text())
 photos=venue['photos']
 videos=venue.get('videos',[])
 pages=venue['pages']
-TITLE='Ресторан узбекской кухни во Владимире — чайхана «Базилик»'
-DESC=f"Чайхана «Базилик» у железнодорожного вокзала Владимира. Плов в казане, шашлык на углях, манты и самса. {venue['street']}, ежедневно {venue['hours']}."
-MENU_TITLE='Плов и шашлык во Владимире — меню чайханы «Базилик»'
-MENU_DESC=f"Что попробовать в «Базилике» у вокзала во Владимире? Узбекский плов, лагман, манты, шашлык из баранины, рыбу на углях и ташкентский чай. Заказы по телефону {venue['phone']}."
+TITLE='Ресторан узбекской кухни во Владимире — чайхана Базилик'
+DESC=f"Чайхана Базилик у железнодорожного вокзала Владимира. Плов в казане, шашлык на углях, манты и самса. {venue['street']}, ежедневно {venue['hours']}."
+MENU_TITLE='Плов и шашлык во Владимире — меню чайханы Базилик'
+MENU_DESC=f"Меню чайханы Базилик во Владимире. Узбекский плов, лагман, манты, шашлык из баранины, рыба на углях и ташкентский чай. Заказы по телефону {venue['phone']}."
 restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
 restaurant['address']['streetAddress']=venue['street']
 address='г. Владимир, '+venue['street']
@@ -55,7 +55,7 @@ def menu_schema():
  return result
 def metadata(menu=False):
  cover=pages[0]['src'] if menu and pages else photos[0]['src']
- alt='Меню чайханы «Базилик» во Владимире' if menu else 'Интерьер чайханы «Базилик» во Владимире'
+ alt='Меню чайханы Базилик во Владимире' if menu else 'Интерьер чайханы Базилик во Владимире'
  url=URL+('menu/' if menu else '');title=MENU_TITLE if menu else TITLE;desc=MENU_DESC if menu else DESC
  graph=[restaurant,{'@type':'WebSite','@id':URL+'#website','url':URL,'name':'Чайхана Базилик','inLanguage':'ru'}, {'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':desc,'inLanguage':'ru','isPartOf':{'@id':URL+'#website'},'about':{'@id':URL+'#restaurant'}}]
  graph[1]['publisher']={'@id':restaurant['@id']}
@@ -108,7 +108,7 @@ if venue['phone']:
  <a class="ink-button red-button" href="tel:{number}">{phone_icon}Позвонить</a>
 </div>'''
 section('location',f'''<address>
- <p>Чайхана «Базилик»</p>
+ <p>Чайхана Базилик</p>
  <a class="visit-address" href="{maps}" target="_blank" rel="noopener noreferrer">{pin_icon}{e(address)}</a>
  <span>Часы работы · {hours}</span>
 </address>
@@ -159,7 +159,7 @@ clips=''.join(f'''<a href="{e(v['src'])}" class="clip" aria-label="Смотре�
 <img src="{e(v['poster'])}" loading="lazy" decoding="async" width="540" height="960" alt=""/>
 <span>{v['duration']//60}:{v['duration']%60:02}</span><strong>{e(v['title'])}</strong></a>''' for v in videos)
 filmstrip=f'''<section class="films" aria-labelledby="films-title">
-<h3 id="films-title">На кухне «Базилика»</h3>
+<h3 id="films-title">На кухне чайханы Базилик</h3>
 <div class="clips">{clips}</div>
 <dialog id="film" aria-labelledby="film-title">
 <header><h3 id="film-title"></h3><button data-close type="button" aria-label="Закрыть видео">×</button></header>
@@ -192,7 +192,7 @@ head=home[:home.index('<div id="landing-site">')]
 (ROOT/'index.html').write_text(home.replace('</head>',metadata()+'\n</head>'))
 menu=head.replace('<base href="./"/>','<base href="../"/>').replace(TITLE,MENU_TITLE).replace(DESC,MENU_DESC)
 menu=menu.replace('</head>',metadata(True)+'\n</head>').replace('href="#main"','href="menu/#main"')
-menu+='<main class="full-menu-page paper-section" id="full-menu-page"><div class="wrap catalog-heading" id="main"><div><a class="hand-note" href="./">‹ На главную</a><h1 aria-label="Меню чайханы Базилик во Владимире">Меню <em>чайханы</em></h1></div><p class="hand-note">Щедро. С теплом. На всех.</p></div>'
+menu+='<main class="full-menu-page paper-section" id="full-menu-page"><div class="wrap catalog-heading" id="main"><div><a class="hand-note" href="./">‹ На главную</a><h1 aria-label="Меню чайханы Базилик во Владимире">Меню <em>чайханы</em></h1></div><p class="hand-note">Узбекская кухня во Владимире</p></div>'
 if pages:
  menu+='''<div class="wrap catalog-book"><button type="button" hidden class="ink-button red-button" data-open-menu><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Открыть книгу меню</button>'''+order+'</div>'
 if not pages:
@@ -200,8 +200,8 @@ if not pages:
 menu+='<div class="wrap sheets" id="menu">'+''.join(card(i).replace('<h3>', '<h2>').replace('</h3>', '</h2>') for i in range(len(pages) or 4))+'</div>'
 if any(p.get('dishes') for p in pages):
  menu+='<details class="wrap transcript"><summary>Блюда в меню</summary>'
- menu+=f'<p>Чайхана «Базилик» — ресторан узбекской кухни во Владимире рядом с железнодорожным вокзалом. Ждём вас ежедневно с {opens} до {closes} по адресу <a href="{maps}" target="_blank" rel="noopener noreferrer">{e(venue["street"])}</a>.</p>'
- menu+='<p>Плов с говядиной готовим в казане, манты — на пару. На мангале жарим шашлык из баранины и говядины, рыбу и овощи.'
+ menu+=f'<p>В чайхане Базилик можно поесть рядом с железнодорожным вокзалом Владимира. Ждём вас ежедневно с {opens} до {closes} по адресу <a href="{maps}" target="_blank" rel="noopener noreferrer">{e(venue["street"])}</a>.</p>'
+ menu+='<p>Если любите супы погуще, попробуйте маставу с рисом. На компанию возьмите шашлык из баранины, люля-кебаб и овощи на мангале. Из рыбы на углях готовим форель, дорадо и сёмгу.'
  if venue['phone']:
   menu+=f' Цены и наличие блюд можно уточнить по телефону <a href="tel:{number}">{e(venue["phone"])}</a>.'
  menu+='</p>'

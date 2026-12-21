@@ -38,7 +38,7 @@
       "height": 1440
     },
     {
-      "title": "Повара за стойкой открытой кухни «Базилика»",
+      "title": "Повара за стойкой открытой кухни чайханы Базилик",
       "src": "assets/venue/winter-chefs.webp",
       "preview": "assets/venue/winter-chefs-small.webp",
       "width": 1920,
@@ -282,7 +282,7 @@
   "videos": [
     {
       "title": "Лепёшки в тандыре",
-      "description": "Повар прикрепляет тесто к горячей стенке тандыра в открытой кухне чайханы «Базилик».",
+      "description": "Повар прикрепляет тесто к горячей стенке тандыра на открытой кухне чайханы Базилик.",
       "src": "assets/venue/kitchen-tandoor.mp4",
       "poster": "assets/venue/kitchen-tandoor.webp",
       "duration": 28,
@@ -298,7 +298,7 @@
     },
     {
       "title": "Мясо в казане",
-      "description": "Мясо томится в казане на открытой кухне «Базилика».",
+      "description": "Мясо томится в казане на открытой кухне чайханы Базилик.",
       "src": "assets/venue/kitchen-meat.mp4",
       "poster": "assets/venue/kitchen-meat.webp",
       "duration": 7,

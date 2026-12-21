@@ -228,7 +228,7 @@ gallery.addEventListener('close', () => {
 });
 const courtyard = document.querySelector('.courtyard-photo');
 if (courtyard) courtyard.onclick = () => openViewer([{
-  title:'Роспись зала чайханы «Базилик»', src:'assets/venue/mural.webp', preview:'assets/venue/mural-small.webp'
+  title:'Роспись зала чайханы Базилик', src:'assets/venue/mural.webp', preview:'assets/venue/mural-small.webp'
 }], 0);
 
 function viewerLink(link, list, index) {
