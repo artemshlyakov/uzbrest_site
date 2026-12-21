@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 output = Path(sys.argv[1]) if len(sys.argv)>1 else root.parent / 'bazilik33.ru.zip'
 pages = ['index.html', 'menu/index.html', 'privacy/index.html', 'robots.txt', 'sitemap.xml',
          'site.css', 'app.js', 'reader.js', 'interior.js', 'page-flip.js']
-files = set(pages)
+files = set(pages) | {'favicon.png'}
 for page in pages:
     content = (root / page).read_text()
     files.update(re.findall(r'assets/[\w./-]+\.(?:webp|svg|jpe?g|png|woff2|mp4)\b', content))
