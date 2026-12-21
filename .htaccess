@@ -1,0 +1,19 @@
+# Document root of bazilik33.ru. Requires Apache mod_rewrite.
+RewriteEngine On
+
+# Leave ACME certificate challenges to the hosting provider.
+RewriteRule ^\.well-known/acme-challenge/ - [L]
+
+# Only direct requests, never Apache's internal DirectoryIndex resolution.
+RewriteCond %{THE_REQUEST} "\s/+(?:(?:menu|privacy)/)?index\.html[?\s]" [NC]
+RewriteRule ^((?:menu/|privacy/)?)index\.html$ https://bazilik33.ru/$1 [R=301,L,NC]
+RewriteRule ^(menu|privacy)$ https://bazilik33.ru/$1/ [R=301,L]
+
+# Support direct TLS and hosting proxies which terminate HTTPS upstream.
+RewriteCond %{HTTP_HOST} ^www\.bazilik33\.ru(:[0-9]+)?$ [NC]
+RewriteRule ^ https://bazilik33.ru%{REQUEST_URI} [R=301,L,NE]
+
+RewriteCond %{HTTPS} !=on
+RewriteCond %{ENV:HTTPS} !^on$ [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteRule ^ https://bazilik33.ru%{REQUEST_URI} [R=301,L,NE]

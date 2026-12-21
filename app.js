@@ -66,16 +66,20 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 if (location.hash === '#menu/all') location.replace(new URL('menu/', document.baseURI));
 booking.querySelectorAll('a').forEach(a => a.addEventListener('click', () => booking.close()));
 
-// The only optional third-party resource is the interactive city map.
+// Map and analytics have independent grants. The old map-only preference never enables analytics.
 const notice = document.querySelector('#cookie-notice');
 const privacy = document.querySelector('#privacy');
 const gate = document.querySelector('.map-gate');
-const preference = 'basilik-map-v1';
+const preference = 'basilik-consent-v2';
+const maps = document.querySelector('#allow-map');
+const metrics = document.querySelector('#allow-metrics');
 const lifetime = 180 * 86400000;
 function readChoice() {
   try {
+    localStorage.removeItem('basilik-map-v1');
     const saved = JSON.parse(localStorage.getItem(preference));
-    if (saved?.until > Date.now() && ['yes','no'].includes(saved.value)) return saved.value;
+    if (saved?.until > Date.now() && typeof saved.map === 'boolean' &&
+        typeof saved.metrics === 'boolean') return saved;
     localStorage.removeItem(preference);
   } catch { /* Private browsing may disable storage. */ }
   return null;
@@ -97,12 +101,13 @@ function updateMap() {
     gate.after(map);
   }
 }
+let choice;
 function applyChoice(value) {
+  choice = value;
   notice.hidden = Boolean(value);
-  document.querySelector('#choice-state').textContent = value === 'yes'
-    ? 'Необязательные cookie разрешены.' : 'Необязательные cookie отключены.';
-  mapConsent = value === 'yes';
+  mapConsent = !!value?.map;
   if (gate) updateMap();
+  window.setBazilikAnalytics?.(!!value?.metrics);
 }
 applyChoice(readChoice());
 window.addEventListener('storage', e => {
@@ -112,13 +117,20 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) applyChoice(readChoice());
 });
 document.querySelectorAll('[data-settings]').forEach(button => button.onclick = () => {
+  maps.checked = mapConsent;
+  metrics.checked = !!choice?.metrics;
   privacy.showModal();
   syncDialogState();
 });
 document.querySelectorAll('[data-consent]').forEach(button => button.onclick = () => {
-  const value = button.dataset.consent;
+  const action = button.dataset.consent;
+  const value = {
+    map: action === 'save' ? maps.checked : action === 'yes',
+    metrics: action === 'save' ? metrics.checked : action === 'yes',
+    until: Date.now() + lifetime
+  };
   try {
-    localStorage.setItem(preference, JSON.stringify({value, until: Date.now() + lifetime}));
+    localStorage.setItem(preference, JSON.stringify(value));
   } catch { /* The choice still applies on this page. */ }
   privacy.close();
   applyChoice(value);

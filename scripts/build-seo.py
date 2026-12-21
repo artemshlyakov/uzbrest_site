@@ -15,7 +15,7 @@ pages=venue['pages']
 TITLE='Чайхана Базилик — ресторан узбекской кухни во Владимире'
 DESC=f"Чайхана «Базилик» рядом с вокзалом Владимира. Узбекский плов, шашлык на углях, манты и лепёшки из тандыра. {venue['street']}, ежедневно {venue['hours']}. Меню и бронирование."
 MENU_TITLE='Плов, шашлык и манты во Владимире — меню чайханы «Базилик»'
-MENU_DESC='Меню и цены ресторана «Базилик» во Владимире. Узбекский плов, лагман, самса, шашлык из баранины, люля-кебаб, рыба на углях и десерты. Заказ по телефону.'
+MENU_DESC='Меню ресторана «Базилик» во Владимире. Узбекский плов, лагман, самса, шашлык из баранины, люля-кебаб, рыба на углях и десерты. Заказ по телефону.'
 restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
 restaurant['address']['streetAddress']=venue['street']
 address='г. Владимир, '+venue['street']
@@ -31,7 +31,7 @@ route=org+'?'+urlencode({
 opens,closes=venue['hours'].split('–')
 restaurant.update({
  'image':[URL+photo['src'] for photo in photos],
- 'hasMap':maps, 'sameAs':[org],
+ 'hasMap':maps, 'menu':URL+'menu/', 'sameAs':[org],
  'geo':{'@type':'GeoCoordinates','latitude':place['latitude'],'longitude':place['longitude']},
  'openingHoursSpecification':[{'@type':'OpeningHoursSpecification',
   'dayOfWeek':['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
