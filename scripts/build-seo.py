@@ -3,7 +3,7 @@
 SITE_URL may override the production root when moving to the restaurant domain.
 """
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import urlencode
 from html import escape as e
 import json,os,re,hashlib
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,38 +12,55 @@ venue=json.loads((ROOT/'venue.json').read_text())
 photos=venue['photos']
 videos=venue.get('videos',[])
 pages=venue['pages']
-TITLE='Чайхана Базилик — ресторан узбекской кухни во Владимире'
-DESC=f"Чайхана «Базилик» рядом с вокзалом Владимира. Узбекский плов, шашлык на углях, манты и лепёшки из тандыра. {venue['street']}, ежедневно {venue['hours']}. Меню и бронирование."
-MENU_TITLE='Плов, шашлык и манты во Владимире — меню чайханы «Базилик»'
-MENU_DESC='Меню и цены ресторана «Базилик» во Владимире. Узбекский плов, лагман, самса, шашлык из баранины, люля-кебаб, рыба на углях и десерты. Заказ по телефону.'
+TITLE='Ресторан узбекской кухни во Владимире — чайхана «Базилик»'
+DESC=f"Чайхана «Базилик» у железнодорожного вокзала Владимира. Плов в казане, шашлык на углях, манты и самса. {venue['street']}, ежедневно {venue['hours']}."
+MENU_TITLE='Плов и шашлык во Владимире — меню чайханы «Базилик»'
+MENU_DESC=f"Что попробовать в «Базилике» у вокзала во Владимире? Узбекский плов, лагман, манты, шашлык из баранины, рыбу на углях и ташкентский чай. Заказы по телефону {venue['phone']}."
 restaurant={'@type':'Restaurant','@id':URL+'#restaurant','name':'Чайхана Базилик','alternateName':'Базилик','url':URL,'logo':URL+'assets/basilik/brand/basilik-round.png','description':DESC,'servesCuisine':['Узбекская','Восточная'],'address':{'@type':'PostalAddress','addressLocality':'Владимир','addressRegion':'Владимирская область','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Владимир'},'hasMenu':{'@id':URL+'menu/#menu'}}
 restaurant['address']['streetAddress']=venue['street']
 address='г. Владимир, '+venue['street']
 hours=e(venue['hours'])
-maps='https://yandex.ru/maps/192/vladimir/?text='+quote(address)
+place=venue['yandex']
+maps=place['card']
+org=f"https://yandex.ru/maps/org/bazilik/{place['oid']}/"
+widget='https://yandex.ru/map-widget/v1/?'+urlencode({
+ 'mode':'search','oid':place['oid'],'ol':'biz','z':17,'lang':'ru_RU'})
+route=org+'?'+urlencode({
+ 'mode':'routes','rtext':f"~{place['latitude']:.6f},{place['longitude']:.6f}",
+ 'rtt':'pd','ruri':f"~ymapsbm1://org?oid={place['oid']}"},safe=',')
 opens,closes=venue['hours'].split('–')
 restaurant.update({
  'image':[URL+photo['src'] for photo in photos],
- 'hasMap':maps,
- 'geo':{'@type':'GeoCoordinates','latitude':56.128290,'longitude':40.415483},
+ 'hasMap':maps, 'sameAs':[org], 'menu':URL+'menu/',
+ 'geo':{'@type':'GeoCoordinates','latitude':place['latitude'],'longitude':place['longitude']},
  'openingHoursSpecification':[{'@type':'OpeningHoursSpecification',
   'dayOfWeek':['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
   'opens':opens,'closes':closes}],
 })
 if venue['phone']:
- restaurant['telephone']=venue['phone']
+ restaurant['telephone']=re.sub(r'[^+0-9]','',venue['phone'])
+
+def dish_info(name):
+ item={'@type':'MenuItem','name':name}
+ description=venue.get('dishDescriptions',{}).get(name)
+ if description:item['description']=description
+ return item
+
 def menu_schema():
  result={'@type':'Menu','@id':URL+'menu/#menu','name':'Меню Чайханы Базилик','url':URL+'menu/','inLanguage':'ru'}
  if pages:
   result['image']=[URL+page['src'] for page in pages]
   result['hasMenuSection']=[{'@type':'MenuSection','name':page['title'],'image':URL+page['src'],
-    'hasMenuItem':[{'@type':'MenuItem','name':dish} for dish in page.get('dishes',[])]} for page in pages]
+    'hasMenuItem':[dish_info(dish) for dish in page.get('dishes',[])]} for page in pages]
  return result
 def metadata(menu=False):
  cover=pages[0]['src'] if menu and pages else photos[0]['src']
  alt='Меню чайханы «Базилик» во Владимире' if menu else 'Интерьер чайханы «Базилик» во Владимире'
  url=URL+('menu/' if menu else '');title=MENU_TITLE if menu else TITLE;desc=MENU_DESC if menu else DESC
  graph=[restaurant,{'@type':'WebSite','@id':URL+'#website','url':URL,'name':'Чайхана Базилик','inLanguage':'ru'}, {'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':desc,'inLanguage':'ru','isPartOf':{'@id':URL+'#website'},'about':{'@id':URL+'#restaurant'}}]
+ graph[1]['publisher']={'@id':restaurant['@id']}
+ graph[2]['mainEntity']={'@id':URL+'menu/#menu' if menu else restaurant['@id']}
+ graph[2]['primaryImageOfPage']={'@type':'ImageObject','contentUrl':URL+cover,'caption':alt}
  if not menu:
   graph.append({'@type':'ImageGallery','@id':URL+'#gallery','url':URL+'#gallery','name':'Интерьер чайханы Базилик','about':{'@id':URL+'#restaurant'},'isPartOf':{'@id':URL+'#webpage'},'image':[
    {'@type':'ImageObject','contentUrl':URL+p['src'],'thumbnailUrl':URL+p['preview'],'caption':p['title']} for p in photos]})
@@ -58,6 +75,8 @@ bundle='\n'.join('/* '+name+' */\n'+(ROOT/name).read_text() for name in styles)
 (ROOT/'site.css').write_text(bundle)
 version=hashlib.sha256(bundle.encode()).hexdigest()[:10]
 source=(ROOT/'index.html').read_text()
+source=re.sub(r'<div id="live-map"[^>]*>',f'<div id="live-map" data-widget="{e(widget)}" hidden>',source)
+source=re.sub(r'(class="ink-button red-button map-route" href=")[^"]+',lambda m:m[1]+e(route),source)
 source=re.sub(r'<script type="application/json" id="menu-pages">.*?</script>\n?', '', source, flags=re.S)
 for name in styles+['site.css']:
  source=re.sub(r'<link href="'+re.escape(name)+r'(?:\?[^"]*)?" rel="stylesheet"/>','',source)
@@ -156,15 +175,16 @@ specials=[('Плов','Пряный рис, мясо и аромат больш�
 def card(index):
  if pages:
   page=pages[index]
+  alt=', '.join(page.get('dishes',[])[:3]) or page['title']
   responsive = (f' srcset="{e(page["thumb"])} 400w, {e(page["preview"])} 720w" '
                 'sizes="(max-width:900px) 44vw, 265px"') if page.get('thumb') else ''
-  return f'''<a href="{e(page['src'])}" data-sheet="{index}" class="sheet"><img loading="lazy" decoding="async" width="{page['width']}" height="{page['height']}" src="{e(page['preview'])}"{responsive} alt="Страница меню — {e(page['title'])}"/><span>{e(page['title'])} <svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-zoom-in"/></svg></span></a>'''
+  return f'''<a href="{e(page['src'])}" data-sheet="{index}" class="sheet"><img loading="lazy" decoding="async" width="{page['width']}" height="{page['height']}" src="{e(page['preview'])}"{responsive} alt="Меню — {e(alt)}"/><span>{e(page['title'])} <svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-zoom-in"/></svg></span></a>'''
  name,copy=specials[index]
  return f'<div class="special"><span aria-hidden="true">✻</span><h3>{name}</h3><p>{copy}</p></div>'
 featured=[n for n,p in enumerate(pages) if p.get('featured')] or list(range(min(4,len(pages) or 4)))
 section('cards','<div class="sheets highlights">'+''.join(f'<figure><span class="food-callout">{e(note)}</span>{card(index)}</figure>' for note,index in zip(callouts,featured))+'</div>')
 shared=source[source.index('<!-- shared dialogs -->'):]
-shared=shared.replace('<!-- shared dialogs -->','<!-- shared dialogs -->\n'+payload('menu-pages',pages))
+shared=shared.replace('<!-- shared dialogs -->','<!-- shared dialogs -->\n'+payload('menu-pages',[{k:v for k,v in page.items() if k != 'dishes'} for page in pages]))
 home=source[:source.index('<!-- shared dialogs -->')]+shared
 # The two routes have independent static markup and metadata.
 home=re.sub(r'(<script defer[^>]*src="[^"]+?\.js)\?[^"]+',lambda m:m[1]+'?v='+hashlib.sha256((ROOT/m[1].split('"')[-1]).read_bytes()).hexdigest()[:10],home)
@@ -172,20 +192,33 @@ head=home[:home.index('<div id="landing-site">')]
 (ROOT/'index.html').write_text(home.replace('</head>',metadata()+'\n</head>'))
 menu=head.replace('<base href="./"/>','<base href="../"/>').replace(TITLE,MENU_TITLE).replace(DESC,MENU_DESC)
 menu=menu.replace('</head>',metadata(True)+'\n</head>').replace('href="#main"','href="menu/#main"')
-menu+='<main class="full-menu-page paper-section" id="full-menu-page"><div class="wrap catalog-heading" id="main"><div><a class="hand-note" href="./">‹ На главную</a><h1>Меню <em>чайханы</em></h1></div><p class="hand-note">Щедро. С теплом. На всех.</p></div>'
+menu+='<main class="full-menu-page paper-section" id="full-menu-page"><div class="wrap catalog-heading" id="main"><div><a class="hand-note" href="./">‹ На главную</a><h1 aria-label="Меню чайханы Базилик во Владимире">Меню <em>чайханы</em></h1></div><p class="hand-note">Щедро. С теплом. На всех.</p></div>'
 if pages:
  menu+='''<div class="wrap catalog-book"><button type="button" hidden class="ink-button red-button" data-open-menu><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Открыть книгу меню</button>'''+order+'</div>'
 if not pages:
  menu+='<p class="wrap early">Обновляем меню. А пока — четыре любимых блюда.</p>'
 menu+='<div class="wrap sheets" id="menu">'+''.join(card(i).replace('<h3>', '<h2>').replace('</h3>', '</h2>') for i in range(len(pages) or 4))+'</div>'
 if any(p.get('dishes') for p in pages):
- menu+='<details class="wrap transcript"><summary>Блюда в меню</summary>'+''.join(f'<p>{e(page["title"])} — {e(", ".join(page["dishes"]))}</p>' for page in pages if page.get('dishes'))+'</details>'
+ menu+='<details class="wrap transcript"><summary>Блюда в меню</summary>'
+ menu+=f'<p>Чайхана «Базилик» — ресторан узбекской кухни во Владимире рядом с железнодорожным вокзалом. Ждём вас ежедневно с {opens} до {closes} по адресу <a href="{maps}" target="_blank" rel="noopener noreferrer">{e(venue["street"])}</a>.</p>'
+ menu+='<p>Плов с говядиной готовим в казане, манты — на пару. На мангале жарим шашлык из баранины и говядины, рыбу и овощи.'
+ if venue['phone']:
+  menu+=f' Цены и наличие блюд можно уточнить по телефону <a href="tel:{number}">{e(venue["phone"])}</a>.'
+ menu+='</p>'
+ for page in pages:
+  if not page.get('dishes'):continue
+  menu+=f'<h2>{e(page["title"])}</h2><ul>'
+  for name in page['dishes']:
+   detail=dish_info(name).get('description','')
+   menu+=f'<li><strong>{e(name)}</strong> {e(detail)}</li>'
+  menu+='</ul>'
+ menu+='</details>'
 menu+='''<div class="wrap catalog-bottom"><a class="hand-link bottom-back" href="./">‹ На главную</a><div class="legal-links"><button type="button" class="settings-link" data-settings>Настройки cookie</button><a class="settings-link" href="privacy/">Конфиденциальность</a></div><button class="ink-button red-button" data-booking>Оставить нам столик</button></div>
 <nav aria-label="Действия в меню" class="catalog-mobile-bar floating-nav"><a href="./" data-menu-back>‹ На главную</a><button data-booking>Забронировать <svg aria-hidden="true" class="ui-icon nav-seat" viewBox="0 0 32 32"><use href="#ui-seat"/></svg></button></nav></main>'''+shared
 menu=menu.replace('<use href="#','<use href="menu/#')
 (ROOT/'menu').mkdir(exist_ok=True)
 (ROOT/'menu/index.html').write_text(menu)
-(ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+URL+'sitemap.xml\n')
+(ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\nClean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid /\n\nSitemap: '+URL+'sitemap.xml\n')
 def sitemap_entry(path,images,clips=()):
  links=''.join(f'<image:image><image:loc>{e(URL+i["src"])}</image:loc></image:image>' for i in images)
  for v in clips:
