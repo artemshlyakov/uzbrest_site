@@ -156,7 +156,7 @@ figure .special{height:auto;min-height:240px}
 @font-face{font-family:Lora;src:url(assets/optimized/lora-cyrillic.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 :root{--book:Lora,Georgia,serif}
 body{touch-action:pan-x pan-y}
-.hero-description,.place-copy>p,.place-copy>.lead,.menu-heading p,.evening-copy>p,.visit-info address,.visit-pending,.city-copy p:nth-of-type(2),.invitation>p:not(.salom),.transcript p{
+.hero-description,.place-copy>p,.menu-heading p,.evening-copy>p,.visit-info address,.visit-pending,.city-copy p:nth-of-type(2),.invitation>p:not(.salom),.transcript p{
  font-family:Pangolin,var(--body);font-weight:400;letter-spacing:normal
 }
 .menu-heading p,.evening-copy>p,.visit-pending,.city-copy p:nth-of-type(2){font-size:clamp(14px,1.1vw,16px);line-height:1.55}
@@ -327,16 +327,3 @@ body{touch-action:pan-x pan-y}
 #film button{background:transparent;color:inherit;font:28px/1 var(--body);min-width:44px;height:44px;border:1px solid #fff6;border-radius:50%}
 #film video{display:block;width:100%;max-height:calc(95dvh - 56px);aspect-ratio:9/16;background:#130b0d}
 @media(orientation:landscape) and (max-height:540px){#film{width:min(92vw,400px)}}
-
-#privacy label{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
-#privacy input{width:20px;height:20px;accent-color:var(--burgundy)}
-#privacy .choices{flex-wrap:wrap}
-#privacy .choices button{flex-basis:108px}
-.transcript h2{font:700 clamp(32px,4vw,44px)/1.2 var(--display);margin:24px 0 8px}
-.transcript ul{padding-left:1.2em;line-height:1.6;max-width:70ch}
-.transcript li{margin:6px 0}
-.transcript a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.transcript li strong{display:block}
-@media(max-width:420px){
- .menu-heading h2{font-size:min(19vw,79px)}
-}

@@ -24,7 +24,7 @@
     node.className = 'leaf';
     if (!n) {
       node.classList.add('cloth');
-      node.innerHTML = '<img src="assets/basilik/brand/basilik-round.png" alt=""><span>ЧАЙХАНА</span><strong>БАЗИЛИК</strong><b>МЕНЮ</b><em>Вкус, с которым хочется остаться</em>';
+      node.innerHTML = '<img src="assets/basilik/brand/basilik-round.png" alt=""><span>ЧАЙХАНА</span><strong>«БАЗИЛИК»</strong><b>МЕНЮ</b><em>Вкус, с которым хочется остаться</em>';
     } else {
       const item = pages[n-1];
       const image = new Image();

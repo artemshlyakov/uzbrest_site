@@ -17,7 +17,7 @@ def check_layout(page):
         const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
         return new Set(ids).size === ids.length;
     }''')
-    assert not page.locator('form, input:not([type=checkbox]), .catalog-dish, [data-full-mode]').count()
+    assert not page.locator('form, input, .catalog-dish, [data-full-mode]').count()
     assert '₽' not in page.locator('body').inner_text()
 
 
@@ -67,12 +67,16 @@ with sync_playwright() as pw:
         walk = page.locator('#walk')
         live = page.locator('[aria-controls="live-map"]')
         assert walk.is_visible()
+        for link in page.locator('.visit-address, .city-copy a, #booking-dialog a[target="_blank"]').all():
+            assert link.get_attribute('href') == 'https://yandex.ru/maps/-/CXddJ4j1'
+        route = parse_qs(urlparse(page.locator('.map-route').get_attribute('href')).query)
+        assert route['ruri'] == ['~ymapsbm1://org?oid=139924548447']
+        assert route['rtext'] == ['~56.128290,40.415483']
         live.click()
         assert walk.is_hidden()
         page.locator('.map-gate button').click()
         assert not third_party, third_party
-        page.locator('#allow-map').check()
-        page.locator('#privacy [data-consent=save]').click()
+        page.locator('#privacy [data-consent=yes]').click()
         page.frame_locator('iframe').get_by_text('map').wait_for()
         assert len(third_party) == 1 and third_party[0].startswith('https://yandex.ru/map-widget/')
         assert parse_qs(urlparse(third_party[0]).query)["oid"] == ["139924548447"]

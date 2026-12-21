@@ -66,20 +66,16 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 if (location.hash === '#menu/all') location.replace(new URL('menu/', document.baseURI));
 booking.querySelectorAll('a').forEach(a => a.addEventListener('click', () => booking.close()));
 
-// Map and analytics have independent grants. The old map-only preference never enables analytics.
+// The only optional third-party resource is the interactive city map.
 const notice = document.querySelector('#cookie-notice');
 const privacy = document.querySelector('#privacy');
 const gate = document.querySelector('.map-gate');
-const preference = 'basilik-consent-v2';
-const maps = document.querySelector('#allow-map');
-const metrics = document.querySelector('#allow-metrics');
+const preference = 'basilik-map-v1';
 const lifetime = 180 * 86400000;
 function readChoice() {
   try {
-    localStorage.removeItem('basilik-map-v1');
     const saved = JSON.parse(localStorage.getItem(preference));
-    if (saved?.until > Date.now() && typeof saved.map === 'boolean' &&
-        typeof saved.metrics === 'boolean') return saved;
+    if (saved?.until > Date.now() && ['yes','no'].includes(saved.value)) return saved.value;
     localStorage.removeItem(preference);
   } catch { /* Private browsing may disable storage. */ }
   return null;
@@ -101,13 +97,12 @@ function updateMap() {
     gate.after(map);
   }
 }
-let choice;
 function applyChoice(value) {
-  choice = value;
   notice.hidden = Boolean(value);
-  mapConsent = !!value?.map;
+  document.querySelector('#choice-state').textContent = value === 'yes'
+    ? 'Необязательные cookie разрешены.' : 'Необязательные cookie отключены.';
+  mapConsent = value === 'yes';
   if (gate) updateMap();
-  window.setBazilikAnalytics?.(!!value?.metrics);
 }
 applyChoice(readChoice());
 window.addEventListener('storage', e => {
@@ -117,20 +112,13 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) applyChoice(readChoice());
 });
 document.querySelectorAll('[data-settings]').forEach(button => button.onclick = () => {
-  maps.checked = mapConsent;
-  metrics.checked = !!choice?.metrics;
   privacy.showModal();
   syncDialogState();
 });
 document.querySelectorAll('[data-consent]').forEach(button => button.onclick = () => {
-  const action = button.dataset.consent;
-  const value = {
-    map: action === 'save' ? maps.checked : action === 'yes',
-    metrics: action === 'save' ? metrics.checked : action === 'yes',
-    until: Date.now() + lifetime
-  };
+  const value = button.dataset.consent;
   try {
-    localStorage.setItem(preference, JSON.stringify(value));
+    localStorage.setItem(preference, JSON.stringify({value, until: Date.now() + lifetime}));
   } catch { /* The choice still applies on this page. */ }
   privacy.close();
   applyChoice(value);
@@ -228,7 +216,7 @@ gallery.addEventListener('close', () => {
 });
 const courtyard = document.querySelector('.courtyard-photo');
 if (courtyard) courtyard.onclick = () => openViewer([{
-  title:'Роспись зала чайханы Базилик', src:'assets/venue/mural.webp', preview:'assets/venue/mural-small.webp'
+  title:'Роспись зала чайханы «Базилик»', src:'assets/venue/mural.webp', preview:'assets/venue/mural-small.webp'
 }], 0);
 
 function viewerLink(link, list, index) {
