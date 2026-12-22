@@ -286,8 +286,8 @@ body{touch-action:pan-x pan-y}
 #walk span{position:absolute;line-height:1;white-space:nowrap;pointer-events:none}
 .station-tag,.cafe-tag{font:400 4.7cqw var(--hand);color:var(--paper);border:1px solid #ffdc94;border-radius:45% 51% 47% 50% / 50% 42% 52% 48%;padding:.22em .55em .32em;box-shadow:0 2px 6px #43291052}
 .station-tag{right:13%;top:51%;background:#204632;rotate:2deg}
-.cafe-tag{left:3%;top:19%;display:flex;align-items:center;gap:1cqw;background:var(--burgundy);rotate:-2deg;border-radius:6cqw 8cqw 7cqw 6cqw;padding:.45cqw 2.2cqw .45cqw .45cqw}
-.cafe-tag::before{content:"";width:9cqw;height:9cqw;border:1px solid #ffdc94;border-radius:50%;background:#282828 url(assets/basilik/brand/basilik-round.png) center/104% no-repeat}
+.cafe-tag{left:2%;top:16%;display:flex;align-items:center;gap:1cqw;background:var(--burgundy);font-size:4cqw;border-radius:6cqw 8cqw 7cqw 6cqw;padding:.35cqw 1.6cqw .35cqw 2cqw}
+#walk .cafe-tag img{width:16cqw;height:auto}
 .street-tag{top:29%;left:72%;transform:translate(-50%,-50%) rotate(1deg);font:400 3.5cqw Pangolin,var(--body);color:#fff4d8;text-shadow:0 1px 3px #33180c,0 0 4px #33180c}
 .bus-tag,.entry-tag{background:#fff1cf;color:#542b20;border-radius:48% 42% 52% 43%;padding:.32em .62em;font:400 3.8cqw var(--hand);box-shadow:0 2px 6px #43291052}
 .bus-tag{top:11%;left:58%;rotate:-2deg}
