@@ -142,9 +142,11 @@ section('book',f'''<dialog id="reader" aria-label="Книга меню чайх�
  <div class="book-actions">{order}<a class="list-link ink-button" href="menu/"><svg aria-hidden="true" class="ui-icon" viewBox="0 0 24 24"><use href="#ui-notebook-text"/></svg>Меню списком</a></div>
 </dialog>''' if pages else '')
 
+# Keep the social preview image as the closing slide.
+gallery = photos[1:] + photos[:1]
 photo_links=''.join(
  f'<a class="album-cover" href="{e(item["src"])}"><img width="{item.get("width",900)}" height="{item.get("height",675)}" src="{e(item["preview"])}" alt="{e(item["title"])}" loading="lazy" decoding="async"/></a>'
- for item in photos)
+ for item in gallery)
 clips=''.join(f'''<a href="{e(v['src'])}" class="clip" aria-label="Смотреть видео: {e(v['title'])}" aria-haspopup="dialog">
 <img src="{e(v['poster'])}" loading="lazy" decoding="async" width="540" height="960" alt=""/>
 <span>{v['duration']//60}:{v['duration']%60:02}</span><strong>{e(v['title'])}</strong></a>''' for v in videos)
@@ -157,8 +159,8 @@ filmstrip=f'''<section class="films" aria-labelledby="films-title">
 </dialog></section>''' if clips else ''
 section('photos',f'''<div class="album" id="gallery" role="region" aria-label="Галерея ресторана">
 <div class="album-track snap-track">{photo_links}</div>
-<div class="album-bar"><span>Галерея ресторана</span><button data-move="-1" aria-label="Предыдущий снимок">‹</button><output>1 / {len(photos)}</output><button data-move="1" aria-label="Следующий снимок">›</button></div>
-</div>{filmstrip}'''+payload('photos',photos))
+<div class="album-bar"><span>Галерея ресторана</span><button data-move="-1" aria-label="Предыдущий снимок">‹</button><output>1 / {len(gallery)}</output><button data-move="1" aria-label="Следующий снимок">›</button></div>
+</div>{filmstrip}'''+payload('photos',gallery))
 
 callouts=['Главный на нашем столе','Ещё один? Конечно!','С пылу, с жару','Хлебом встречаем']
 specials=[('Плов','Пряный рис, мясо и аромат большого казана.'),('Манты','Нежное тесто, сочная начинка. Всё как любим.'),('Самса','Румяная корочка. Самое вкусное внутри.'),('Лепёшка','Горячая, душистая — разломите на всех.')]
