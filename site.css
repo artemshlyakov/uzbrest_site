@@ -1023,9 +1023,10 @@ body{touch-action:pan-x pan-y}
 #walk svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 1px #fff3cc)}
 #walk span{position:absolute;line-height:1;white-space:nowrap;pointer-events:none}
 .station-tag,.cafe-tag{font:400 5.3cqw var(--hand);color:var(--paper);border:1px solid #ffdc94;border-radius:45% 51% 47% 50% / 50% 42% 52% 48%;padding:.22em .55em .32em;box-shadow:0 2px 6px #43291052}
-.station-tag{right:4%;top:5%;background:#204632;rotate:3deg}
-.cafe-tag{left:29%;bottom:3%;background:var(--burgundy);rotate:-4deg}
-.street-tag{top:48%;left:29%;rotate:-13deg;font:400 3.9cqw Pangolin,var(--body);color:#542b20;text-shadow:0 0 3px #fff3ce}
+.station-tag{right:5%;top:28%;background:#204632;rotate:3deg}
+.cafe-tag{left:20%;bottom:4%;background:var(--burgundy);rotate:-4deg}
+.street-tag{top:35%;left:34%;transform:translate(-50%,-50%) rotate(-26deg);font:400 3.8cqw Pangolin,var(--body);color:#482117;text-shadow:0 0 4px #fff3ce}
+.cathedral-tag{top:18%;left:3%;background:#fff1cfed;color:#542b20;border-radius:48% 42% 52% 43%;padding:.32em .62em;font:400 3.8cqw var(--hand);rotate:-4deg}
 #live-map{position:relative;aspect-ratio:3/2;min-height:320px}
 #live-map>:is(.map-gate,iframe){position:absolute;inset:0}
 @media(max-width:900px){
