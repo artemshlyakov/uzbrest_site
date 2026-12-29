@@ -336,6 +336,33 @@ body{touch-action:pan-x pan-y}
 .clips::-webkit-scrollbar{display:none}
 .clips>.clip{flex:0 0 calc((100% - 6.4%) / 3);scroll-snap-align:start}
 @media (hover:none) and (pointer:coarse){.films-controls:not([hidden]){display:none}}
+.films-hint{display:none}
+@media (max-width:767px){
+  .films-hint:not([hidden]){
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:8px;
+    color:var(--paper);
+    font:400 18px/1 var(--hand);
+  }
+  .films-progress{
+    position:relative;
+    flex:1;
+    height:3px;
+    border-radius:999px;
+    background:rgba(255,241,204,.26);
+  }
+  .films-progress::before{
+    content:"";
+    position:absolute;
+    inset-block:0;
+    left:var(--film-progress,0%);
+    width:30%;
+    border-radius:inherit;
+    background:var(--paper);
+  }
+}
 .clip{display:block;position:relative;min-width:0;aspect-ratio:3/4;border:3px solid var(--paper);border-radius:8px;isolation:isolate;overflow:hidden;background:var(--hero-burgundy);color:var(--paper)}
 .clip:nth-child(3n+1){rotate:-1.6deg}
 .clip:nth-child(3n){rotate:1.6deg}

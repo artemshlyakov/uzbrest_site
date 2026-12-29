@@ -159,6 +159,10 @@ filmstrip=f'''<section class="films" aria-labelledby="films-title">
 </div>
 </div>
 <div class="clips" id="kitchen-clips">{clips}</div>
+<div class="films-hint" hidden>
+<span>Листайте <span aria-hidden="true">→</span></span>
+<div class="films-progress" aria-hidden="true"></div>
+</div>
 <dialog id="film" aria-labelledby="film-title">
 <header><h3 id="film-title"></h3><button data-close type="button" aria-label="Закрыть видео">×</button></header>
 <video controls playsinline preload="none"></video>

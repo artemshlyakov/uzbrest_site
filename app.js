@@ -317,6 +317,7 @@ if (announcement && Date.now() < Date.parse('2026-12-22T07:00:00+03:00')) {
 
 const kitchenClips = document.querySelector('#kitchen-clips');
 const filmControls = document.querySelector('.films-controls');
+const filmHint = document.querySelector('.films-hint');
 if (kitchenClips && filmControls && kitchenClips.children.length > 3) {
   const [previous, next] = filmControls.querySelectorAll('button');
 
@@ -324,6 +325,11 @@ if (kitchenClips && filmControls && kitchenClips.children.length > 3) {
     const end = kitchenClips.scrollWidth - kitchenClips.clientWidth;
     previous.disabled = kitchenClips.scrollLeft <= 1;
     next.disabled = kitchenClips.scrollLeft >= end - 1;
+    if (filmHint) {
+      filmHint.hidden = end <= 1;
+      const progress = end > 0 ? Math.max(0, Math.min(1, kitchenClips.scrollLeft / end)) : 0;
+      filmHint.style.setProperty('--film-progress', `${progress * 70}%`);
+    }
   }
 
   filmControls.hidden = false;
