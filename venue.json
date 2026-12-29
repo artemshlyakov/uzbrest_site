@@ -303,6 +303,62 @@
       "poster": "assets/venue/kitchen-meat.webp",
       "duration": 7,
       "uploadDate": "2026-12-20"
+    },
+    {
+      "title": "Подача блюд",
+      "description": "Повар готовит блюда к подаче.",
+      "src": "assets/venue/kitchen-0557.mp4",
+      "poster": "assets/venue/kitchen-0557.webp",
+      "duration": 13,
+      "uploadDate": "2026-12-29"
+    },
+    {
+      "title": "Плов в казане",
+      "description": "На кухне накладывают плов из казана.",
+      "src": "assets/venue/kitchen-0560.mp4",
+      "poster": "assets/venue/kitchen-0560.webp",
+      "duration": 16,
+      "uploadDate": "2026-12-29"
+    },
+    {
+      "title": "Прогулка по чайхане",
+      "description": "Вход и интерьер чайханы Базилик.",
+      "src": "assets/venue/kitchen-0572.mp4",
+      "poster": "assets/venue/kitchen-0572.webp",
+      "duration": 46,
+      "uploadDate": "2026-12-29"
+    },
+    {
+      "title": "Ассорти с мангала",
+      "description": "Мясо и овощи с мангала на большом блюде.",
+      "src": "assets/venue/kitchen-0573.mp4",
+      "poster": "assets/venue/kitchen-0573.webp",
+      "duration": 23,
+      "uploadDate": "2026-12-29"
+    },
+    {
+      "title": "Вечер в чайхане",
+      "description": "Гости и праздничное освещение в зале.",
+      "src": "assets/venue/kitchen-0575.mp4",
+      "poster": "assets/venue/kitchen-0575.webp",
+      "duration": 5,
+      "uploadDate": "2026-12-29"
+    },
+    {
+      "title": "Шашлык на углях",
+      "description": "Шашлык и овощи готовятся на мангале.",
+      "src": "assets/venue/kitchen-0579.mp4",
+      "poster": "assets/venue/kitchen-0579.webp",
+      "duration": 16,
+      "uploadDate": "2026-12-29"
+    },
+    {
+      "title": "Плов к столу",
+      "description": "Подача плова с мясом на расписном блюде.",
+      "src": "assets/venue/kitchen-1804.mp4",
+      "poster": "assets/venue/kitchen-1804.webp",
+      "duration": 24,
+      "uploadDate": "2026-12-29"
     }
   ],
   "yandex": {

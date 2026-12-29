@@ -315,6 +315,33 @@ if (announcement && Date.now() < Date.parse('2026-12-22T07:00:00+03:00')) {
   announcement.textContent = 'Открываемся';
 }
 
+const kitchenClips = document.querySelector('#kitchen-clips');
+const filmControls = document.querySelector('.films-controls');
+if (kitchenClips && filmControls && kitchenClips.children.length > 3) {
+  const [previous, next] = filmControls.querySelectorAll('button');
+
+  function updateFilmControls() {
+    const end = kitchenClips.scrollWidth - kitchenClips.clientWidth;
+    previous.disabled = kitchenClips.scrollLeft <= 1;
+    next.disabled = kitchenClips.scrollLeft >= end - 1;
+  }
+
+  filmControls.hidden = false;
+  filmControls.querySelectorAll('[data-film-step]').forEach(button => {
+    button.addEventListener('click', () => {
+      const [first, second] = kitchenClips.children;
+      const step = second.offsetLeft - first.offsetLeft;
+      kitchenClips.scrollBy({
+        left: step * Number(button.dataset.filmStep),
+        behavior: reducedMotion.matches ? 'instant' : 'smooth'
+      });
+    });
+  });
+  kitchenClips.addEventListener('scroll', updateFilmControls, {passive: true});
+  new ResizeObserver(updateFilmControls).observe(kitchenClips);
+  updateFilmControls();
+}
+
 // Posters are local images. No video requests until a guest chooses a clip.
 const film = document.querySelector('#film');
 if (film?.showModal) {

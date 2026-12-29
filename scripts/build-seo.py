@@ -151,8 +151,14 @@ clips=''.join(f'''<a href="{e(v['src'])}" class="clip" aria-label="Смотре�
 <img src="{e(v['poster'])}" loading="lazy" decoding="async" width="540" height="960" alt=""/>
 <span>{v['duration']//60}:{v['duration']%60:02}</span><strong>{e(v['title'])}</strong></a>''' for v in videos)
 filmstrip=f'''<section class="films" aria-labelledby="films-title">
+<div class="films-heading">
 <h3 id="films-title">На кухне «Базилика»</h3>
-<div class="clips">{clips}</div>
+<div class="films-controls" hidden>
+<button type="button" data-film-step="-1" aria-controls="kitchen-clips" aria-label="Предыдущие видео">‹</button>
+<button type="button" data-film-step="1" aria-controls="kitchen-clips" aria-label="Следующие видео">›</button>
+</div>
+</div>
+<div class="clips" id="kitchen-clips">{clips}</div>
 <dialog id="film" aria-labelledby="film-title">
 <header><h3 id="film-title"></h3><button data-close type="button" aria-label="Закрыть видео">×</button></header>
 <video controls playsinline preload="none"></video>
